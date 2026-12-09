@@ -1,7 +1,8 @@
 """SQLite store: specs, tools, runs, frames, sessions, secrets, api keys.
 
-One file, WAL, short transactions. Conversation state lives in CrewAI's own
-``SQLiteFlowPersistence`` tables in the same file; nothing here duplicates it.
+One file, WAL, short transactions. A session's transcript is stored in the
+``sessions.messages`` column (CrewAI ``ConversationMessage`` dumps), so history
+survives an agent rebuild or a process restart.
 """
 
 from __future__ import annotations
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     id          TEXT PRIMARY KEY,
     agent_id    TEXT NOT NULL,
     title       TEXT NOT NULL,
+    messages    TEXT NOT NULL DEFAULT '[]',
     created_at  REAL NOT NULL,
     updated_at  REAL NOT NULL
 );
@@ -95,6 +97,11 @@ class Store:
             self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA foreign_keys=ON")
             self._conn.executescript(SCHEMA)
+            # CREATE TABLE IF NOT EXISTS never adds columns to an existing
+            # sessions table, so migrate explicitly.
+            cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(sessions)")}
+            if "messages" not in cols:
+                self._conn.execute("ALTER TABLE sessions ADD COLUMN messages TEXT NOT NULL DEFAULT '[]'")
             self._conn.commit()
 
     def close(self) -> None:
@@ -243,15 +250,39 @@ class Store:
             self._conn.execute("UPDATE sessions SET updated_at=? WHERE id=?", (_now(), session_id))
             self._conn.commit()
 
+    def set_messages(self, session_id: str, messages: list[dict[str, Any]]) -> None:
+        with self._lock:
+            self._conn.execute(
+                "UPDATE sessions SET messages=?, updated_at=? WHERE id=?", (_dumps(messages), _now(), session_id)
+            )
+            self._conn.commit()
+
+    def get_messages(self, session_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            row = self._conn.execute("SELECT messages FROM sessions WHERE id=?", (session_id,)).fetchone()
+        return json.loads(row["messages"]) if row else []
+
     def list_sessions(self, agent_id: str | None = None) -> list[dict[str, Any]]:
+        # Transcripts are excluded here; fetch one session (with messages)
+        # through get_session when its history is actually needed.
+        cols = "id, agent_id, title, created_at, updated_at"
         with self._lock:
             if agent_id:
                 rows = self._conn.execute(
-                    "SELECT * FROM sessions WHERE agent_id=? ORDER BY updated_at DESC", (agent_id,)
+                    f"SELECT {cols} FROM sessions WHERE agent_id=? ORDER BY updated_at DESC", (agent_id,)
                 ).fetchall()
             else:
-                rows = self._conn.execute("SELECT * FROM sessions ORDER BY updated_at DESC").fetchall()
+                rows = self._conn.execute(f"SELECT {cols} FROM sessions ORDER BY updated_at DESC").fetchall()
         return [dict(r) for r in rows]
+
+    def get_session(self, session_id: str) -> dict[str, Any] | None:
+        with self._lock:
+            row = self._conn.execute("SELECT * FROM sessions WHERE id=?", (session_id,)).fetchone()
+        if row is None:
+            return None
+        out = dict(row)
+        out["messages"] = json.loads(out["messages"])
+        return out
 
     # ---- secrets -------------------------------------------------------
 

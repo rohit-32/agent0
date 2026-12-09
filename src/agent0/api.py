@@ -283,6 +283,13 @@ def create_app(services: Services | None = None) -> FastAPI:
     def list_sessions(agent_id: str | None = None) -> list[dict[str, Any]]:
         return svc.store.list_sessions(agent_id)
 
+    @app.get("/v1/sessions/{session_id}", dependencies=auth)
+    def get_session(session_id: str) -> dict[str, Any]:
+        session = svc.store.get_session(session_id)
+        if session is None:
+            raise HTTPException(status_code=404, detail="session not found")
+        return session
+
     # ---- builder -------------------------------------------------------
 
     @app.post("/v1/builder/chat", dependencies=auth)

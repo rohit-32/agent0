@@ -108,6 +108,10 @@ class RunManager:
         self.store.put_session(session_id, spec.id, message[:60] or "New session")
         agent = self.session_agent(spec, session_id, make_agent)
         flow = agent.as_flow()
+        try:
+            _restore_transcript(flow, self.store.get_messages(session_id), session_id)
+        except Exception:
+            pass  # a corrupt stored transcript must not kill the turn
 
         def pump() -> None:
             try:
@@ -127,9 +131,14 @@ class RunManager:
             except Exception as exc:
                 run.error = f"{type(exc).__name__}: {exc}"
             finally:
+                # Save the transcript from CrewAI's own state, so a rebuilt agent
+                # or a restarted process sees the same history.
+                try:
+                    self.store.set_messages(session_id, _dump_transcript(flow))
+                except Exception:
+                    pass
                 run.status = "error" if run.error else ("cancelled" if run.cancel.is_set() else "ok")
                 self.store.finish_run(run.id, run.status, run.result, run.error or "")
-                self.store.touch_session(session_id)
                 self._emit(run, "done" if not run.error else "error",
                            {"output": run.result} if not run.error else {"error": run.error})
                 run.done.set()
@@ -219,6 +228,24 @@ def _text(value: Any) -> str:
         if isinstance(inner, str):
             return inner
     return str(value)
+
+
+def _dump_transcript(flow: Any) -> list[dict[str, Any]]:
+    return [m.model_dump() if hasattr(m, "model_dump") else dict(m) for m in getattr(flow.state, "messages", [])]
+
+
+def _restore_transcript(flow: Any, messages: list[dict[str, Any]], session_id: str) -> None:
+    """Seed a rebuilt flow with the stored transcript.
+
+    CrewAI binds an Agent conversation to one session and refuses a turn whose
+    id differs from the one its state already carries, so the id is set too.
+    """
+    if not messages:
+        return
+    from crewai.flow.conversational import ConversationMessage
+
+    flow.state.messages = [ConversationMessage.model_validate(m) for m in messages]
+    flow.state.id = session_id
 
 
 def new_session_id() -> str:
