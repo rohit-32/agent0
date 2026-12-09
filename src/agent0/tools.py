@@ -126,10 +126,17 @@ def parse_source(source: str, entry: str) -> ast.Module:
     return tree
 
 
-def exec_function(source: str, entry: str, *args: Any, **kwargs: Any) -> Any:
-    """Compile and call ``entry`` from ``source``. The single trust boundary."""
+def exec_function(source: str, entry: str, *args: Any, extra_globals: dict[str, Any] | None = None,
+                  **kwargs: Any) -> Any:
+    """Compile and call ``entry`` from ``source``. The single trust boundary.
+
+    ``extra_globals`` is how a node's secrets reach the function: as module-level
+    names, never as arguments, so a function signature stays honest.
+    """
     parse_source(source, entry)
     namespace: dict[str, Any] = {"__name__": "agent0_tool"}
+    if extra_globals:
+        namespace.update(extra_globals)
     exec(compile(source, f"<agent0:{entry}>", "exec"), namespace)  # noqa: S102 - documented trade
     fn = namespace.get(entry)
     if not callable(fn):
@@ -193,6 +200,11 @@ class Registry:
 
     def has(self, name: str) -> bool:
         return name in self._tools
+
+    def tool_source(self, name: str) -> str | None:
+        """Python source of a generated tool, for flow ``code`` nodes."""
+        row = self.store.get_tool(name)
+        return row["source"] if row and row["kind"] == "generated" else None
 
     def names(self) -> list[str]:
         return sorted(self._tools)
