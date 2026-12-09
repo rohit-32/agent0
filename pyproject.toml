@@ -1,0 +1,33 @@
+[project]
+name = "agent0"
+version = "0.1.0"
+description = "Self-hosted agent builder: chat, flow automations, and an HTTP API, built on CrewAI"
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = "AGPL-3.0-or-later"
+dependencies = [
+    "crewai==1.15.51",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+browser = ["playwright>=1.47"]
+
+[project.scripts]
+agent0 = "agent0.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent0 UI mock</title>
+<style>
+:root{
+  --bg: oklch(0.985 0.006 250); --surface: oklch(0.997 0.004 250); --surface-2: oklch(0.962 0.008 250);
+  --surface-3: oklch(0.935 0.011 250); --border: oklch(0.90 0.011 250); --border-strong: oklch(0.80 0.016 250);
+  --fg: oklch(0.22 0.02 250); --fg-2: oklch(0.36 0.018 250); --muted: oklch(0.46 0.016 250);
+  --accent: oklch(0.55 0.17 255); --accent-fg: oklch(0.99 0.01 255); --accent-soft: oklch(0.955 0.03 255);
+  --success: oklch(0.55 0.14 150); --warning: oklch(0.62 0.14 75); --error: oklch(0.55 0.19 25);
+  --success-soft: oklch(0.955 0.03 150); --error-soft: oklch(0.955 0.035 25); --warning-soft: oklch(0.96 0.04 75);
+  --t-xs:.75rem; --t-sm:.8125rem; --t-base:.875rem; --t-md:1rem; --t-lg:1.25rem;
+  --r:6px; --r-lg:10px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --bg: oklch(0.17 0.012 250); --surface: oklch(0.205 0.013 250); --surface-2: oklch(0.235 0.015 250);
+    --surface-3: oklch(0.285 0.018 250); --border: oklch(0.30 0.018 250); --border-strong: oklch(0.41 0.022 250);
+    --fg: oklch(0.94 0.01 250); --fg-2: oklch(0.82 0.012 250); --muted: oklch(0.69 0.014 250);
+    --accent: oklch(0.72 0.14 255); --accent-fg: oklch(0.17 0.03 255); --accent-soft: oklch(0.30 0.07 255);
+    --success: oklch(0.72 0.14 150); --warning: oklch(0.77 0.13 75); --error: oklch(0.69 0.17 25);
+    --success-soft: oklch(0.28 0.05 150); --error-soft: oklch(0.29 0.06 25); --warning-soft: oklch(0.29 0.05 75);
+  }
+}
+:root[data-theme="dark"]{
+  --bg: oklch(0.17 0.012 250); --surface: oklch(0.205 0.013 250); --surface-2: oklch(0.235 0.015 250);
+  --surface-3: oklch(0.285 0.018 250); --border: oklch(0.30 0.018 250); --border-strong: oklch(0.41 0.022 250);
+  --fg: oklch(0.94 0.01 250); --fg-2: oklch(0.82 0.012 250); --muted: oklch(0.69 0.014 250);
+  --accent: oklch(0.72 0.14 255); --accent-fg: oklch(0.17 0.03 255); --accent-soft: oklch(0.30 0.07 255);
+  --success: oklch(0.72 0.14 150); --warning: oklch(0.77 0.13 75); --error: oklch(0.69 0.17 25);
+  --success-soft: oklch(0.28 0.05 150); --error-soft: oklch(0.29 0.06 25); --warning-soft: oklch(0.29 0.05 75);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--t-base)/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px}
+code{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{font-weight:650;display:flex;align-items:center;gap:8px}
+.brand i{width:9px;height:9px;background:var(--accent);border-radius:2px;display:block}
+.crumbs{color:var(--muted);font-size:var(--t-sm);display:flex;gap:6px;align-items:center;min-width:0}
+.crumbs b{color:var(--fg);font-weight:600}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);padding:3px 8px;border:1px solid var(--border);border-radius:99px;color:var(--fg-2);background:var(--surface-2);white-space:nowrap}
+.chip .dot{width:6px;height:6px;border-radius:99px;background:var(--muted)}
+.chip.ok .dot{background:var(--success)}
+.chip.warn .dot{background:var(--warning)}
+.chip.err .dot{background:var(--error)}
+.btn{font:inherit;font-size:var(--t-sm);padding:6px 10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);border-radius:var(--r);cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{background:var(--surface-3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--fg-2)}
+.btn.ghost:hover{background:var(--surface-2)}
+select.btn{padding:5px 8px}
+
+.shell{display:grid;grid-template-columns:196px minmax(0,1fr);min-height:calc(100vh - 48px)}
+.nav{border-right:1px solid var(--border);background:var(--surface-2);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--r);color:var(--fg-2);text-decoration:none;font-size:var(--t-sm);cursor:pointer}
+.nav a:hover{background:var(--surface-3);color:var(--fg)}
+.nav a[aria-current="page"]{background:var(--surface);color:var(--fg);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+.nav b{margin-left:auto;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav .label{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:10px 10px 4px}
+main{padding:24px 28px 72px;min-width:0;max-width:1240px}
+h1{font-size:var(--t-lg);margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:var(--t-md);margin:0 0 10px}
+.sub{color:var(--muted);font-size:var(--t-sm);margin:0 0 18px;max-width:70ch}
+.pagehead{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.pagehead .sp{flex:1}
+
+.table{width:100%;border-collapse:collapse;font-size:var(--t-sm)}
+.table th,.table td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.table th{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.table tbody tr:last-child td{border-bottom:0}
+.table tbody tr.click{cursor:pointer}
+.table tbody tr.click:hover{background:var(--surface-2)}
+.table-scroll{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow-x:auto}
+.num{font-variant-numeric:tabular-nums}
+
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow-x:auto}
+.tabs button{font:inherit;font-size:var(--t-sm);padding:8px 12px;border:0;background:transparent;color:var(--fg-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-selected="true"]{color:var(--fg);font-weight:600;border-bottom-color:var(--accent)}
+.tabs.mini{margin:0;flex:none}
+.tabs.mini button{padding:7px 10px;font-size:var(--t-xs)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.panel>header{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.panel>header .sp{flex:1}
+.panel .body{padding:12px}
+pre{margin:0;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:var(--t-sm);line-height:1.55}
+pre + pre{border-top:1px solid var(--border)}
+.kv{display:grid;grid-template-columns:132px minmax(0,1fr);gap:6px 12px;font-size:var(--t-sm)}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0}
+
+/* chat window: three panes inside one framed window */
+.window{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 232px);min-height:520px}
+.win-head{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--surface-2);flex-wrap:wrap}
+.win-title{font-weight:650}
+.win-body{flex:1;min-height:0;display:grid;grid-template-columns:196px minmax(0,1fr) 320px}
+.pane{min-width:0;min-height:0;display:flex;flex-direction:column}
+.pane.left{border-right:1px solid var(--border);background:var(--surface-2)}
+.pane.right{border-left:1px solid var(--border)}
+.pane-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--border);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.pane-head .sp{flex:1}
+.pane-body{flex:1;min-height:0;overflow:auto}
+.center .stream{flex:1;min-height:0;overflow-y:auto;padding:6px 0 10px;display:flex;flex-direction:column;gap:2px}
+.sessions{list-style:none;margin:0;padding:4px;overflow:auto}
+.sessions button{width:100%;text-align:left;font:inherit;font-size:var(--t-sm);border:0;background:transparent;color:var(--fg-2);padding:7px 8px;border-radius:var(--r);cursor:pointer;display:block}
+.sessions button:hover{background:var(--surface-3);color:var(--fg)}
+.sessions button[aria-current="true"]{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border)}
+.sessions .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sessions .w{display:block;font-size:var(--t-xs);color:var(--muted)}
+
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:8px 14px;border-radius:var(--r)}
+.row:hover{background:var(--surface-2)}
+.row .who{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding-top:3px}
+.row .msg{min-width:0;max-width:72ch;overflow-wrap:anywhere}
+.row .agent-col{min-width:0;display:flex;flex-direction:column;gap:4px}
+.row .you-col{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0}
+.row .you-col .who{padding-top:0}
+.row .you-col .msg{max-width:44ch;background:var(--accent-soft);border:1px solid color-mix(in oklch, var(--accent) 28%, var(--border));border-radius:var(--r-lg);padding:8px 11px;color:var(--fg)}
+.row.tool .who{color:var(--accent)}
+.plain{white-space:pre-wrap}
+details.tool{border:1px solid var(--border);border-radius:var(--r);background:var(--surface-2);margin:2px 0}
+details.tool>summary{cursor:pointer;padding:6px 10px;font-size:var(--t-sm);display:flex;gap:10px;align-items:center;list-style:none}
+details.tool>summary::-webkit-details-marker{display:none}
+details.tool>summary::before{content:"▸";color:var(--muted);font-size:10px}
+details.tool[open]>summary::before{content:"▾"}
+details.tool .meta{margin-left:auto;color:var(--muted);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
+details.tool pre{border-top:1px solid var(--border);font-size:var(--t-xs)}
+.err-row{background:var(--error-soft);border:1px solid color-mix(in oklch, var(--error) 35%, var(--border));border-radius:var(--r);padding:8px 10px;font-size:var(--t-sm);display:flex;gap:10px;align-items:flex-start}
+.err-row b{color:var(--error)}
+.composer{border-top:1px solid var(--border);padding:10px 14px;display:flex;gap:8px;align-items:flex-end;background:var(--surface)}
+.composer textarea{flex:1;resize:none;min-height:44px;max-height:180px;font:inherit;font-size:var(--t-sm);padding:8px 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg);color:var(--fg)}
+.composer textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.composer textarea:disabled{opacity:.6}
+.hint{font-size:var(--t-xs);color:var(--muted);padding:0 14px 10px}
+
+/* rendered markdown inside chat */
+.md>*:first-child{margin-top:0}
+.md>*:last-child{margin-bottom:0}
+.md p{margin:0 0 10px}
+.md h1,.md h2,.md h3{font-size:var(--t-base);font-weight:650;margin:14px 0 6px;letter-spacing:0}
+.md h1{font-size:var(--t-md)}
+.md ul,.md ol{margin:0 0 10px;padding-left:20px}
+.md li{margin:0 0 3px}
+.md li.task{list-style:none;margin-left:-20px}
+.md li.task input{margin-right:6px;accent-color:var(--accent)}
+.md blockquote{margin:0 0 10px;padding:8px 12px;background:var(--surface-2);border-radius:var(--r);color:var(--fg-2)}
+.md code{background:var(--surface-3);padding:1px 5px;border-radius:4px}
+.md hr{border:0;border-top:1px solid var(--border);margin:12px 0}
+.md table{border-collapse:collapse;margin:0 0 10px;font-size:var(--t-sm)}
+.md th,.md td{border:1px solid var(--border);padding:5px 9px;text-align:left}
+.md th{background:var(--surface-2);font-weight:600}
+.md .cb{border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin:0 0 10px;background:var(--surface-2)}
+.md .cb-head{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--border);font-size:var(--t-xs);color:var(--muted)}
+.md .cb-head .sp{flex:1}
+.md .cb pre{padding:10px;background:transparent}
+.md.streaming>*:last-child::after{content:"▍";color:var(--accent);margin-left:2px}
+
+/* graph */
+.canvas{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:8px;overflow-x:auto}
+.canvas svg{display:block;min-width:720px;width:100%;height:auto}
+.canvas text{font-family:var(--sans);fill:var(--fg)}
+.canvas .n{fill:var(--surface-2);stroke:var(--border-strong)}
+.canvas .n.run{fill:var(--accent-soft);stroke:var(--accent)}
+.canvas .n.err{fill:var(--error-soft);stroke:var(--error)}
+.canvas .n.wait{stroke-dasharray:3 3}
+.canvas .t{font-size:12px;font-weight:600}
+.canvas .s{font-size:10.5px;fill:var(--muted)}
+.canvas .ln{stroke:var(--border-strong);fill:none;stroke-width:1.25}
+.canvas .arw{fill:var(--border-strong)}
+main.build-view{padding:16px 20px 20px;max-width:none}
+.build{display:flex;flex-direction:column;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;height:calc(100vh - 170px);min-height:460px}
+.build .tabs{margin:0;padding:0 6px;background:var(--surface-2);flex:none}
+.build .tabs button b{margin-left:6px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.build-body{flex:1;min-height:0;display:flex;flex-direction:column}
+.build-body .stream{flex:1;min-height:0;overflow-y:auto;padding:6px 0 10px;display:flex;flex-direction:column;gap:2px}
+.build-scroll{flex:1;min-height:0;overflow:auto;padding:16px}
+.build-scroll .canvas{border:0;padding:0}
+.vtrigger{margin-bottom:10px;font-size:var(--t-xs);color:var(--muted)}
+.canvas .n.building{stroke-dasharray:4 3;stroke:var(--accent);fill:var(--accent-soft);animation:pop .25s ease-out}
+.canvas g[data-node]{cursor:pointer}
+.canvas g[data-node]:focus-visible rect,.canvas .n.sel{stroke:var(--accent);stroke-width:2}
+.canvas .n.sel{fill:var(--accent-soft)}
+@keyframes pop{from{opacity:.4}to{opacity:1}}
+.graph-split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
+.insp{border-left:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.insp-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.insp-head b{font-size:var(--t-md)}
+.insp-head .sp{flex:1}
+.insp-body{flex:1;min-height:0;overflow:auto;padding:12px}
+.insp-foot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--border);background:var(--surface-2)}
+.insp-foot .sp{flex:1}
+.insp h4{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:18px 0 8px;font-weight:600}
+.insp h4:first-child{margin-top:0}
+.field{display:grid;gap:4px;margin-bottom:10px}
+.field label{font-size:var(--t-xs);color:var(--muted)}
+.field input,.field select{font:inherit;font-size:var(--t-sm);padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg);color:var(--fg);width:100%}
+.field input:focus,.field select:focus,.keyrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.keyrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto auto;gap:6px;align-items:center;margin-bottom:6px}
+.keyrow input{font-family:var(--mono);font-size:var(--t-xs);padding:5px 7px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--bg);color:var(--fg);width:100%;min-width:0}
+.keyadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) auto;gap:6px;margin-top:8px}
+.editor{border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.editor:focus-within{border-color:var(--accent)}
+.ed-head{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:var(--t-xs);color:var(--muted)}
+.ed-head .sp{flex:1}
+.ed-wrap{position:relative;height:268px}
+.ed-hl,.ed-in{position:absolute;inset:0;margin:0;padding:10px 12px;border:0;font-family:var(--mono);font-size:var(--t-sm);line-height:1.6;white-space:pre;tab-size:4;overflow:auto}
+.ed-hl{pointer-events:none;color:var(--fg)}
+.ed-in{background:transparent;color:transparent;caret-color:var(--fg);resize:none}
+.ed-in:focus{outline:0}
+.ed-in::selection{background:color-mix(in oklch, var(--accent) 30%, transparent)}
+.c-kw{color:var(--accent)}
+.c-str{color:var(--success)}
+.c-com{color:var(--muted);font-style:italic}
+.c-num{color:var(--warning)}
+.c-fn{color:var(--fg);font-weight:650}
+.c-call{color:var(--fg-2)}
+.c-dec{color:var(--warning)}
+.trace{list-style:none;margin:14px 0 0;padding:0;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface)}
+.trace.flat{margin:0;border:0;border-radius:0}
+.trace li{display:grid;grid-template-columns:20px 1fr auto auto;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);font-size:var(--t-sm)}
+.trace li:last-child{border-bottom:0}
+.trace .st{width:8px;height:8px;border-radius:99px;background:var(--surface-3)}
+.trace .st.done{background:var(--success)}
+.trace .st.run{background:var(--accent)}
+.trace .st.err{background:var(--error)}
+.trace .dur{color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* misc */
+.empty{border:1px dashed var(--border-strong);border-radius:var(--r-lg);padding:28px 20px;text-align:left;background:var(--surface)}
+.empty h2{margin:0 0 6px}
+.empty p{color:var(--fg-2);margin:0 0 14px;max-width:62ch}
+.empty ol{margin:0 0 14px;padding-left:18px;color:var(--fg-2);font-size:var(--t-sm)}
+.alert{border:1px solid color-mix(in oklch, var(--warning) 40%, var(--border));background:var(--warning-soft);border-radius:var(--r-lg);padding:10px 12px;font-size:var(--t-sm);margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+.alert b{display:block;margin-bottom:2px}
+.diff{list-style:none;margin:0;padding:0;font-family:var(--mono);font-size:var(--t-xs)}
+.diff li{padding:5px 8px;border-bottom:1px solid var(--border);display:flex;gap:8px}
+.diff li:last-child{border-bottom:0}
+.diff .add{color:var(--success)}
+.diff .del{color:var(--error)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:var(--t-sm)}
+.list li:last-child{border-bottom:0}
+.list .sp{flex:1}
+.cap{font-size:var(--t-xs);color:var(--muted)}
+.copy{font:inherit;font-size:var(--t-xs);padding:3px 8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg-2);border-radius:var(--r);cursor:pointer}
+.copy:hover{background:var(--surface-3)}
+
+@media (max-width:1100px){
+  .win-body{grid-template-columns:176px minmax(0,1fr)}
+  .pane.right{grid-column:1 / -1;border-left:0;border-top:1px solid var(--border);max-height:260px}
+  .graph-split{grid-template-columns:1fr;overflow:auto}
+  .graph-split .build-scroll{overflow:visible;flex:none}
+  .insp{border-left:0;border-top:1px solid var(--border);flex:none}
+  .insp-body{overflow:visible}
+}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border)}
+  .nav .label{display:none}
+  .split{grid-template-columns:1fr}
+  main{padding:16px}
+  .topbar .hide-sm{display:none}
+  .win-body{grid-template-columns:1fr}
+  .pane.left{border-right:0;border-bottom:1px solid var(--border)}
+  .window{height:auto;min-height:0}
+  .center .stream{max-height:60vh}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><i></i>agent0</div>
+  <div class="crumbs" id="crumbs"></div>
+  <span class="sp"></span>
+  <span class="chip ok hide-sm" id="chip-model"><span class="dot"></span>openai/gpt-4o-mini</span>
+  <label class="cap hide-sm" for="state">State</label>
+  <select class="btn" id="state" aria-label="Preview state">
+    <option value="normal">Normal</option>
+    <option value="first">First run</option>
+    <option value="degraded">Provider down</option>
+  </select>
+  <button class="btn" id="theme">Theme</button>
+  <a class="btn" href="plan.html">Plan</a>
+</header>
+
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Primary"></nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M = (...lines) => lines.join("\n");
+
+/* ---------- markdown: escape first, then block + inline parse ---------- */
+const CODE = [];
+function inline(text){
+  return String(text).split(/(`[^`\n]+`)/g).map(p => {
+    if (p.length > 2 && p[0] === "`" && p[p.length - 1] === "`") return `<code>${esc(p.slice(1, -1))}</code>`;
+    let s = esc(p);
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*\w])\*([^*\n]+)\*(?![\w*])/g, "$1<em>$2</em>");
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    return s;
+  }).join("");
+}
+function mdBlocks(L){
+  const isBlank = l => !l.trim();
+  const blockStart = k => {
+    const x = L[k]; if (x === undefined) return true;
+    if (isBlank(x)) return true;
+    if (/^```/.test(x)) return true;
+    if (/^#{1,3}\s/.test(x)) return true;
+    if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(x)) return true;
+    if (/^>\s?/.test(x)) return true;
+    if (/^\s*[-*+]\s/.test(x)) return true;
+    if (/^\s*\d+[.)]\s/.test(x)) return true;
+    if (x.includes("|") && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(L[k + 1] || "")) return true;
+    return false;
+  };
+  let out = "", i = 0;
+  while (i < L.length){
+    const before = i;
+    if (isBlank(L[i])){ i++; continue; }
+    const fence = L[i].match(/^```(\w*)\s*$/);
+    if (fence){
+      const lang = fence[1] || "text", buf = []; i++;
+      while (i < L.length && !/^```\s*$/.test(L[i])) buf.push(L[i++]);
+      i++;
+      CODE.push(buf.join("\n"));
+      out += `<div class="cb"><div class="cb-head"><span>${esc(lang)}</span><span class="sp"></span><button class="copy" data-code="${CODE.length - 1}">Copy</button></div><pre><code>${esc(buf.join("\n"))}</code></pre></div>`;
+      continue;
+    }
+    const head = L[i].match(/^(#{1,3})\s+(.*)$/);
+    if (head){ const n = head[1].length; out += `<h${n}>${inline(head[2])}</h${n}>`; i++; continue; }
+    if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(L[i])){ out += "<hr>"; i++; continue; }
+    if (/^>\s?/.test(L[i])){
+      const buf = [];
+      while (i < L.length && /^>\s?/.test(L[i])) buf.push(L[i++].replace(/^>\s?/, ""));
+      out += `<blockquote>${mdBlocks(buf)}</blockquote>`;
+      continue;
+    }
+    const isUl = /^\s*[-*+]\s+/.test(L[i]), isOl = /^\s*\d+[.)]\s+/.test(L[i]);
+    if (isUl || isOl){
+      const re = isOl ? /^\s*\d+[.)]\s+(.*)$/ : /^\s*[-*+]\s+(.*)$/;
+      const items = [];
+      while (i < L.length && re.test(L[i])) items.push(L[i++].match(re)[1]);
+      out += `<${isOl ? "ol" : "ul"}>` + items.map(t => {
+        const task = t.match(/^\[([ xX])\]\s+(.*)$/);
+        return task ? `<li class="task"><input type="checkbox" disabled${/[xX]/.test(task[1]) ? " checked" : ""}>${inline(task[2])}</li>` : `<li>${inline(t)}</li>`;
+      }).join("") + `</${isOl ? "ol" : "ul"}>`;
+      continue;
+    }
+    if (L[i].includes("|") && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(L[i + 1] || "")){
+      const cells = row => row.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+      const th = cells(L[i]); i += 2;
+      const rows = [];
+      while (i < L.length && L[i].includes("|") && !isBlank(L[i])) rows.push(cells(L[i++]));
+      out += `<table><thead><tr>${th.map(c => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      continue;
+    }
+    const buf = [];
+    while (i < L.length && !blockStart(i)) buf.push(L[i++]);
+    if (buf.length) out += `<p>${inline(buf.join(" "))}</p>`;
+    if (i === before) i++;
+  }
+  return out;
+}
+function md(src){ return mdBlocks(String(src).replace(/\r\n?/g, "\n").split("\n")); }
+
+/* ---------- data ---------- */
+const AGENTS = [
+  {id:"support-triage", kind:"chat", model:"openai/gpt-4o-mini", tools:["http.get","crm.upsert","mcp:github"], last:"2m ago", status:"ok",
+   desc:"Triage inbound support tickets", prompt:"You are a support triage agent.\nUse tools; never guess.", limits:{max_iterations:12, timeout_s:120}},
+  {id:"lead-enrich", kind:"flow", model:"openai/gpt-4o-mini", tools:["http.get","crm.upsert"], last:"14m ago", status:"ok", desc:"Enrich new leads and route by intent"},
+  {id:"docs-qa", kind:"chat", model:"anthropic/claude-sonnet-4-5", tools:["browser.act","scrape_pricing"], last:"3h ago", status:"err",
+   desc:"Answer questions from the docs site", prompt:"Answer only from the docs site. Cite the page.", limits:{max_iterations:8, timeout_s:90}},
+  {id:"daily-digest", kind:"flow", model:"openai/gpt-4o-mini", tools:["http.get","code.run"], last:"08:00", status:"ok", desc:"Summarise overnight tickets, 08:00 daily"}
+];
+
+const TOOLS = [
+  {name:"http.get", kind:"builtin", used:3, test:"ok", desc:"GET or POST a URL with templated headers and body"},
+  {name:"code.run", kind:"builtin", used:1, test:"ok", desc:"Run a Python function against flow state"},
+  {name:"browser.act", kind:"builtin", used:1, test:"ok", desc:"Playwright: navigate, click, type, extract, screenshot"},
+  {name:"crm.upsert", kind:"generated", used:2, test:"ok", desc:"Create or update a contact in the CRM",
+   src:'def run(email: str, fields: dict) -> str:\n    r = httpx.post(CRM_URL + "/contacts", json={"email": email, **fields},\n                     headers={"Authorization": f"Bearer {CRM_TOKEN}"})\n    r.raise_for_status()\n    return r.json()["id"]',
+   schema:'{"type":"object","properties":{"email":{"type":"string"},"fields":{"type":"object"}},"required":["email","fields"]}',
+   testOut:'{"id":"c_81231","created":true}  412 ms'},
+  {name:"scrape_pricing", kind:"generated", used:1, test:"err", desc:"Read current plan prices from the pricing page",
+   src:'def run(url: str) -> str:\n    html = httpx.get(url, timeout=10).text\n    return re.search(r"\\$(\\d+)", html).group(1)',
+   schema:'{"type":"object","properties":{"url":{"type":"string"}},"required":["url"]}',
+   testOut:"AttributeError: 'NoneType' object has no attribute 'group'"},
+  {name:"mcp:github", kind:"mcp", used:1, test:"ok", desc:"HTTP MCP server, 14 tools discovered"},
+  {name:"mcp:filesystem", kind:"mcp", used:0, test:"ok", desc:"Stdio MCP server, 6 tools discovered"}
+];
+
+const RUNS = [
+  {id:"run_9f2a", agent:"support-triage", trigger:"chat", started:"2m ago", dur:"3.1s", status:"ok"},
+  {id:"run_9f1c", agent:"lead-enrich", trigger:"webhook", started:"14m ago", dur:"11.4s", status:"ok"},
+  {id:"run_9ee7", agent:"docs-qa", trigger:"chat", started:"3h ago", dur:"8.9s", status:"err"},
+  {id:"run_9ea1", agent:"daily-digest", trigger:"cron 0 8 * * *", started:"08:00", dur:"41.2s", status:"ok"},
+  {id:"run_9e77", agent:"support-triage", trigger:"api", started:"Yesterday", dur:"2.4s", status:"ok"}
+];
+
+const FLOW_NODES = [
+  {id:"in", type:"input", st:"done", dur:"0ms", x:20, y:96},
+  {id:"look", type:"http", st:"done", dur:"612ms", x:180, y:96},
+  {id:"judge", type:"agent", st:"done", dur:"4.1s", x:340, y:96},
+  {id:"pick", type:"branch", st:"run", dur:"…", x:500, y:96},
+  {id:"enrich", type:"tool", st:"wait", dur:"", x:660, y:36},
+  {id:"out", type:"output", st:"wait", dur:"", x:660, y:156}
+];
+
+const SESSIONS = [
+  {id:"s_9f2", title:"Order 4412 and refund window", when:"2m ago"},
+  {id:"s_9e4", title:"Annual plan refund policy", when:"1h ago"},
+  {id:"s_9d1", title:"Bulk export of tickets", when:"Yesterday"},
+  {id:"s_9c8", title:"Webhook signature check", when:"3d ago"}
+];
+
+const T = {
+  s_9f2: [
+    {role:"you", text:"Where is order 4412? Also, what is the refund window?"},
+    {role:"tool", name:"crm.upsert", dur:"412 ms", args:'{"email":"a@acme.io","fields":{"order":"4412"}}', out:'{"id":"c_81231","status":"shipped","eta":"2026-12-12"}'},
+    {role:"agent", text:M(
+      "Order **4412** shipped yesterday and is due **Thursday**.",
+      "",
+      "## Refund window",
+      "",
+      "- 30 days from delivery on annual plans",
+      "- 14 days from delivery on monthly plans",
+      "- Enterprise contracts follow the order form",
+      "",
+      "| Plan | Window | Starts |",
+      "| --- | --- | --- |",
+      "| Annual | 30 days | delivery |",
+      "| Monthly | 14 days | delivery |",
+      "| Enterprise | per contract | order form |",
+      "",
+      "```json",
+      '{"order":"4412","status":"shipped","eta":"2026-12-12"}',
+      "```",
+      "",
+      "Source: `crm.upsert`, 412 ms."
+    )}
+  ],
+  s_9e4: [
+    {role:"you", text:"What is the refund policy for annual plans?"},
+    {role:"agent", text:M(
+      "Annual plans are refundable for **30 days** from delivery.",
+      "",
+      "1. Open the billing page and select the plan.",
+      "2. Choose **Request refund**.",
+      "3. The credit lands on the original card within 5 business days.",
+      "",
+      "> Downgrades keep access until the paid period ends."
+    )}
+  ],
+  s_9d1: [
+    {role:"you", text:"Can I export all tickets from last month?"},
+    {role:"tool", name:"http.get", dur:"620 ms", args:'{"url":"https://api.example.com/tickets?since=2026-11-01"}', out:'{"count":1842,"pages":19,"next":"/tickets?page=2"}'},
+    {role:"agent", text:M(
+      "Yes. I pulled the first page to check the shape:",
+      "",
+      "```json",
+      '{"count":1842,"pages":19,"next":"/tickets?page=2"}',
+      "```",
+      "",
+      "The export tool paginates, so a full pull is about 19 requests. Want me to write it to `exports/2026-11.json`?"
+    )}
+  ],
+  s_9c8: [
+    {role:"you", text:"Does the webhook verify signatures?"},
+    {role:"agent", text:M(
+      "Not yet. `POST /v1/hooks/{id}` accepts any caller while auth is one bearer key.",
+      "",
+      "- Per-agent keys land in M4.",
+      "- Until then, put the hook behind your own gateway."
+    )}
+  ]
+};
+
+const BUILD_STEPS = [
+  {node:{id:"in", type:"input"}},
+  {node:{id:"fetch", type:"tool", label:"scrape_pricing"}},
+  {edge:["in","fetch"]},
+  {tool:"scrape_pricing", say:"Rewrote `scrape_pricing` against the price element. Its test passes now."},
+  {node:{id:"cmp", type:"code", label:"diff_last_price"}, say:"Added `cmp`, which compares the fetched price with the last stored one."},
+  {edge:["fetch","cmp"]},
+  {node:{id:"out", type:"output"}, say:"Added the `output` node."},
+  {edge:["cmp","out"]},
+  {trigger:{type:"cron", cron:"0 8 * * *"}, say:"Set the trigger to `0 8 * * *`."},
+  {test:true, say:"Test run succeeded: 4 nodes, 0 tool errors. Ready to save."}
+];
+
+const NODE_DEFAULTS = {
+  in: {
+    settings: [{k:"payload", label:"Sample payload", type:"text", value:'{"url":"https://acme.io/pricing"}'}],
+    keys: []
+  },
+  fetch: {
+    settings: [{k:"timeout_s", label:"Timeout (s)", type:"number", value:"10"}, {k:"retries", label:"Retries", type:"number", value:"2"}],
+    keys: [{name:"PRICING_PAGE_TOKEN", value:"pp_live_51f9a2c7d", set:true}],
+    code: {name:"scrape_pricing", src:'import re\nimport httpx\n\ndef run(url: str) -> dict:\n    """Read the Pro plan price from the pricing page."""\n    html = httpx.get(url, timeout=10).text\n    price = re.search(r\'data-plan="pro"[^>]*data-price="(\\d+)"\', html)\n    if price is None:\n        raise ValueError("price element not found")\n    return {"price": int(price.group(1))}\n'}
+  },
+  cmp: {
+    settings: [{k:"timeout_s", label:"Timeout (s)", type:"number", value:"5"}, {k:"memory_mb", label:"Memory (MB)", type:"number", value:"256"}],
+    keys: [{name:"PRICE_STORE_URL", value:"", set:false}],
+    code: {name:"diff_last_price", src:'import httpx\n\ndef run(state: dict) -> dict:\n    """Compare the fetched price with the stored one."""\n    price = state["fetch"]["price"]\n    stored = httpx.get(PRICE_STORE_URL, timeout=5).json()\n    changed = price != stored.get("price")\n    if changed:\n        httpx.put(PRICE_STORE_URL, json={"price": price}, timeout=5)\n    return {"price": price, "changed": changed}\n'}
+  },
+  out: {
+    settings: [{k:"format", label:"Format", type:"select", options:["json","text","markdown"], value:"json"}],
+    keys: []
+  }
+};
+const cloneCfg = o => JSON.parse(JSON.stringify(o));
+
+const state = {
+  view:"agents", agent:"support-triage", tab:"chat", rtab:"trace", btab:"chat", mode:"normal",
+  session:"s_9f2", sending:false, pending:null, trace:[], timer:null,
+  build:{applied:3, running:false, saved:false, sel:null, reveal:{}, cfg:cloneCfg(NODE_DEFAULTS), base:cloneCfg(NODE_DEFAULTS)},
+  buildChat:[
+    {role:"you", text:"Watch the pricing page and tell me when the Pro plan changes price. Check every morning."},
+    {role:"tool", name:"create_tool", dur:"1.1s", args:'{"name":"scrape_pricing","url":"https://acme.io/pricing"}', out:"AttributeError: 'NoneType' object has no attribute 'group'"},
+    {role:"agent", text:M(
+      "The first version of the scraper assumed a dollar sign on the page, so it failed its own test:",
+      "",
+      "```python",
+      "def run(url: str) -> str:",
+      "    html = httpx.get(url, timeout=10).text",
+      "    return re.search(r\"\\$(\\d+)\", html).group(1)",
+      "```",
+      "",
+      "I have not registered it. Two ways forward:",
+      "",
+      "1. Rewrite it against the page's price element.",
+      "2. Point it at a JSON endpoint, if the site has one.",
+      "",
+      "Which do you want?"
+    )}
+  ]
+};
+
+function chip(status){
+  return status === "ok" ? `<span class="chip ok"><span class="dot"></span>healthy</span>`
+    : status === "err" ? `<span class="chip err"><span class="dot"></span>last run failed</span>`
+    : `<span class="chip warn"><span class="dot"></span>degraded</span>`;
+}
+
+function nav(){
+  const items = [
+    ["agents", "Agents", state.mode === "first" ? 0 : AGENTS.length],
+    ["build", "Build", null],
+    ["tools", "Tools", state.mode === "first" ? 3 : TOOLS.length],
+    ["runs", "Runs", state.mode === "first" ? 0 : RUNS.length],
+    ["settings", "Settings", null]
+  ];
+  document.getElementById("nav").innerHTML =
+    `<span class="label">Workspace</span>` +
+    items.map(([v,label,n]) => `<a data-nav="${v}" ${state.view === v ? 'aria-current="page"' : ""}>${label}${n !== null ? `<b>${n}</b>` : ""}</a>`).join("") +
+    `<span class="label">Docs</span><a href="plan.html">Build plan</a>`;
+  const crumb = state.view === "agents" ? ["Agents"] : state.view === "agent" ? [`<a data-nav="agents">Agents</a>`, `<b>${esc(state.agent)}</b>`] : [state.view[0].toUpperCase() + state.view.slice(1)];
+  document.getElementById("crumbs").innerHTML = crumb.join(" / ");
+  const c = document.getElementById("chip-model");
+  c.className = "chip hide-sm " + (state.mode === "degraded" ? "err" : "ok");
+  c.innerHTML = `<span class="dot"></span>` + (state.mode === "degraded" ? "openai: 401 invalid key" : state.mode === "first" ? "no model configured" : "openai/gpt-4o-mini");
+}
+
+function alertBanner(){
+  if (state.mode !== "degraded") return "";
+  return `<div class="alert" role="alert"><div><b>Model provider rejected the key</b>Last 3 runs failed with 401. Update <code>OPENAI_API_KEY</code> and restart, or switch the agent's model. Runs stay queued until a provider responds.</div></div>`;
+}
+
+function rowHTML(r, id){
+  const msgId = id ? ` id="${id}"` : "";
+  if (r.role === "tool"){
+    return `<div class="row tool"><div class="agent-col"><div class="who">Tool</div><div class="msg">
+      <details class="tool"><summary><code>${esc(r.name)}</code><span class="meta">${esc(r.dur)}</span></summary>
+      <pre>args  ${esc(r.args)}\nout   ${esc(r.out)}</pre></details></div></div><div class="you-col"></div></div>`;
+  }
+  if (r.role === "error"){
+    return `<div class="row"><div class="agent-col"><div class="who">Agent</div><div class="msg"><div class="err-row"><b>${esc(r.title || "Failed")}</b><span>${esc(r.text)}</span></div></div></div><div class="you-col"></div></div>`;
+  }
+  if (r.role === "you"){
+    return `<div class="row you"><div class="agent-col"></div><div class="you-col"><div class="who">You</div>
+      <div class="msg plain"${msgId}>${esc(r.text)}</div></div></div>`;
+  }
+  return `<div class="row"><div class="agent-col"><div class="who">Agent</div>
+    <div class="msg md${r.streaming ? " streaming" : ""}"${msgId}>${md(r.text)}</div></div><div class="you-col"></div></div>`;
+}
+
+function traceHTML(){
+  const items = [];
+  (T[state.session] || []).forEach(r => {
+    if (r.role === "tool") items.push({st:"done", label:r.name, kind:"tool", note:"ok", dur:r.dur});
+    if (r.role === "agent" && r.text) items.push({st:"done", label:"model reply", kind:"llm", note:"ok", dur:""});
+  });
+  state.trace.forEach(x => items.push(x));
+  return `<ul class="trace flat">${items.map(i => `<li><span class="st ${i.st}"></span><span><b>${esc(i.label)}</b> <span class="cap">${esc(i.kind)}</span></span><span class="cap">${esc(i.note)}</span><span class="dur">${esc(i.dur || "")}</span></li>`).join("") || `<li><span></span><span class="cap">No frames yet.</span><span></span><span></span></li>`}</ul>
+    <p class="cap" style="padding:10px 12px">Frames are stored with a sequence number, so this trace replays from <code>/v1/runs/{id}/events</code> without re-running.</p>`;
+}
+
+function toolsPaneHTML(a){
+  return `<ul class="list" style="padding:0 12px">${a.tools.map(name => {
+    const t = TOOLS.find(x => x.name === name) || {kind:"unknown", test:"ok", desc:""};
+    return `<li><code>${esc(name)}</code><span class="sp"></span><span class="cap">${esc(t.kind)}</span>${t.test === "ok" ? `<span class="chip ok"><span class="dot"></span>passes</span>` : `<span class="chip err"><span class="dot"></span>fails</span>`}</li>`;
+  }).join("")}</ul>
+  <p class="cap" style="padding:10px 12px">Tools come from the spec. Add one in Build and the agent picks it up on the next turn.</p>`;
+}
+
+function modelPaneHTML(a){
+  return `<div class="body" style="padding:12px"><dl class="kv">
+    <dt>Model</dt><dd><code>${esc(a.model)}</code></dd>
+    <dt>Temperature</dt><dd class="num">0.2</dd>
+    <dt>Max iterations</dt><dd class="num">${a.limits ? a.limits.max_iterations : 12}</dd>
+    <dt>Timeout</dt><dd class="num">${a.limits ? a.limits.timeout_s : 120}s</dd>
+    <dt>Session</dt><dd><code>${esc(state.session)}</code></dd>
+    <dt>Provider key</dt><dd>${state.mode === "degraded" ? `<span class="chip err"><span class="dot"></span>401</span>` : `<span class="chip ok"><span class="dot"></span>present</span>`}</dd>
+  </dl></div>`;
+}
+
+function tabChat(a){
+  const rows = (T[state.session] || []).map(r => rowHTML(r)).join("") ||
+    `<div class="row"><div class="agent-col"><div class="who">Agent</div><div class="msg md"><p>Ask anything. Tools run as needed and show up here as rows you can open.</p></div></div><div class="you-col"></div></div>`;
+  return `<div class="window" role="group" aria-label="Chat with ${esc(a.id)}">
+    <div class="win-head">
+      <span class="win-title">${esc(a.id)}</span>
+      <span class="chip"><span class="dot"></span>session ${esc(state.session)}</span>
+      ${state.sending ? `<span class="chip warn"><span class="dot"></span>streaming</span>` : ""}
+      <span class="sp"></span>
+      <button class="btn ghost" data-new-session>New session</button>
+    </div>
+    <div class="win-body">
+      <aside class="pane left" aria-label="Sessions">
+        <div class="pane-head">Sessions</div>
+        <ul class="sessions">${SESSIONS.map(s => `<li><button data-session="${s.id}" aria-current="${s.id === state.session}"><span class="t">${esc(s.title)}</span><span class="w">${s.when}</span></button></li>`).join("")}</ul>
+      </aside>
+      <section class="pane center">
+        <div class="stream" id="stream" aria-live="polite">${rows}${state.pending ? rowHTML(state.pending, "typing") : ""}</div>
+        <div class="composer">
+          <textarea id="input" placeholder="Message ${esc(a.id)}" aria-label="Message"></textarea>
+          ${state.sending ? `<button class="btn" data-stop>Stop</button>` : `<button class="btn primary" data-send>Send</button>`}
+        </div>
+        <div class="hint">Enter sends, Shift+Enter adds a line. Closing the tab cancels the stream.</div>
+      </section>
+      <aside class="pane right" aria-label="Inspector">
+        <div class="tabs mini" role="tablist">${[["trace","Trace"],["tools","Tools"],["model","Model"]].map(([id,l]) => `<button role="tab" aria-selected="${state.rtab === id}" data-rtab="${id}">${l}</button>`).join("")}</div>
+        <div class="pane-body" id="rtab-body">${state.rtab === "trace" ? traceHTML() : state.rtab === "tools" ? toolsPaneHTML(a) : modelPaneHTML(a)}</div>
+      </aside>
+    </div></div>`;
+}
+
+function viewAgents(){
+  if (state.mode === "first"){
+    return `<div class="pagehead"><div><h1>Agents</h1><p class="sub">No agents yet. Start by describing what you want, or write a spec by hand.</p></div></div>
+    <div class="empty">
+      <h2>Build your first agent</h2>
+      <p>agent0 needs a model key before it can run anything. Two steps, then you can chat.</p>
+      <ol><li>Set <code>AGENT0_MODEL</code> and the provider key in the environment, then restart.</li><li>Describe the agent in Build. The builder writes the spec and runs it once so you can see the trace.</li></ol>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-nav="build">Open Build</button><button class="btn" data-nav="settings">Check environment</button></div>
+    </div>`;
+  }
+  return `<div class="pagehead"><div><h1>Agents</h1><p class="sub">${AGENTS.length} agents. Each one is a spec; chat, flow, and API are views of the same object.</p></div><span class="sp"></span>
+    <button class="btn" data-nav="build">New in Build</button><button class="btn primary" data-open="support-triage" data-tab="chat">Open chat</button></div>
+    ${alertBanner()}
+    <div class="table-scroll"><table class="table">
+      <thead><tr><th>Agent</th><th>Kind</th><th>Model</th><th>Tools</th><th>Last run</th><th>State</th></tr></thead>
+      <tbody>${AGENTS.map(a => `<tr class="click" data-open="${a.id}" data-tab="${a.kind === "flow" ? "graph" : "chat"}" tabindex="0">
+        <td><b>${esc(a.id)}</b><div class="cap">${esc(a.desc)}</div></td>
+        <td>${a.kind}</td><td><code>${esc(a.model)}</code></td>
+        <td class="num">${a.tools.length}</td><td>${a.last}</td><td>${chip(a.status)}</td></tr>`).join("")}
+      </tbody></table></div>`;
+}
+
+function viewAgent(){
+  const a = AGENTS.find(x => x.id === state.agent) || AGENTS[0];
+  const tabs = a.kind === "flow"
+    ? [["graph","Graph"],["spec","Spec"],["test","Test"],["api","API"],["runs","Runs"]]
+    : [["chat","Chat"],["spec","Spec"],["api","API"],["runs","Runs"]];
+  if (!tabs.some(t => t[0] === state.tab)) state.tab = tabs[0][0];
+  const head = `<div class="pagehead"><div><h1>${esc(a.id)}</h1><p class="sub">${esc(a.desc)}</p></div><span class="sp"></span>
+    ${chip(a.status)}<button class="btn">Duplicate</button><button class="btn primary" data-run>Run now</button></div>
+    <div class="tabs" role="tablist">${tabs.map(([id,label]) => `<button role="tab" aria-selected="${state.tab === id}" data-tab="${id}">${label}</button>`).join("")}</div>
+    ${alertBanner()}`;
+  return head + {chat: tabChat, spec: tabSpec, graph: tabGraph, test: tabTest, api: tabApi, runs: tabRuns}[state.tab](a);
+}
+
+function specYaml(a){
+  if (a.kind === "flow"){
+    return `version: 1\nid: lead-enrich\nkind: flow\nnodes:\n  - {id: in,     type: input}\n  - {id: look,   type: http,   url: "https://api.example.com/{{in.email}}"}\n  - {id: judge,  type: agent,  agent: support-triage, input: "{{look.body}}"}\n  - {id: pick,   type: branch, when: "{{judge.intent}}", cases: {sales: enrich, other: out}}\n  - {id: enrich, type: tool,   tool: crm.upsert}\n  - {id: out,    type: output}\nedges: [[in, look], [look, judge], [judge, pick]]`;
+  }
+  return `version: 1\nid: ${a.id}\nkind: chat\ndescription: ${a.desc}\nmodel: {provider: ${a.model.split("/")[0]}, name: ${a.model.split("/")[1]}, temperature: 0.2}\nprompt: |\n${(a.prompt || "").split("\n").map(l => "  " + l).join("\n")}\ntools: [${a.tools.join(", ")}]\nlimits: {max_iterations: ${a.limits.max_iterations}, timeout_s: ${a.limits.timeout_s}}`;
+}
+
+function tabSpec(a){
+  return `<div class="split">
+    <div class="panel"><header>Spec<span class="sp"></span><button class="copy" data-copy="spec">Copy</button></header><pre id="spec">${esc(specYaml(a))}</pre></div>
+    <div class="panel"><header>Validation</header><div class="body"><dl class="kv">
+      <dt>Schema</dt><dd><span class="chip ok"><span class="dot"></span>version 1 valid</span></dd>
+      <dt>Tools resolved</dt><dd class="num">${a.tools.length} of ${a.tools.length}</dd>
+      <dt>Model key</dt><dd>${state.mode === "degraded" ? `<span class="chip err"><span class="dot"></span>401</span>` : `<span class="chip ok"><span class="dot"></span>present</span>`}</dd>
+      <dt>Unknown fields</dt><dd>none</dd>
+    </dl></div>
+    <header>Last change</header><div class="body"><p class="cap" style="margin:0">2 days ago by builder, tool crm.upsert added.</p></div></div></div>`;
+}
+
+function tabGraph(){
+  const W = 132, H = 52;
+  const box = n => `<rect class="n ${n.st === "run" ? "run" : n.st === "err" ? "err" : n.st === "wait" ? "wait" : ""}" x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7"/>
+    <text class="t" x="${n.x + 12}" y="${n.y + 21}">${n.id}</text>
+    <text class="s" x="${n.x + 12}" y="${n.y + 37}">${n.type}${n.dur ? " · " + n.dur : ""}</text>`;
+  const edge = (a,b,label) => {
+    const x1 = a.x + W, y1 = a.y + H/2, x2 = b.x, y2 = b.y + H/2, mid = (x1 + x2)/2;
+    return `<path class="ln" d="M${x1} ${y1} C${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" marker-end="url(#arw)"/>${label ? `<text class="s" x="${mid - 14}" y="${y2 - 6}">${label}</text>` : ""}`;
+  };
+  const by = Object.fromEntries(FLOW_NODES.map(n => [n.id, n]));
+  return `<div class="canvas"><svg viewBox="0 0 812 240" role="img" aria-label="Flow graph: in to look to judge to pick, then enrich or out">
+    <defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arw"/></marker></defs>
+    ${edge(by.in, by.look)}${edge(by.look, by.judge)}${edge(by.judge, by.pick)}
+    ${edge(by.pick, by.enrich, "sales")}${edge(by.pick, by.out, "other")}
+    ${FLOW_NODES.map(box).join("")}
+  </svg></div>
+  <ul class="trace" aria-label="Node trace">${FLOW_NODES.map(n => `<li><span class="st ${n.st}"></span><span><b>${n.id}</b> <span class="cap">${n.type}</span></span><span class="cap">${n.st === "done" ? "ok" : n.st === "run" ? "running" : n.st === "err" ? "failed" : "queued"}</span><span class="dur">${n.dur || ""}</span></li>`).join("")}</ul>
+  <p class="cap">Run run_9f1c, triggered by webhook. This is a stored run. Configure nodes in Build.</p>`;
+}
+
+function tabTest(){
+  return `<div class="split">
+    <div class="panel"><header>Sample input</header><pre>{"email":"a@acme.io","name":"Ada"}</pre>
+      <header>Result</header><pre>{"route":"sales","contact":"c_81231","ms":11204}</pre></div>
+    <div class="panel"><header>Run</header><div class="body"><button class="btn primary" data-run>Run with sample</button>
+      <p class="cap" style="margin:10px 0 0">Runs the flow synchronously and returns the final state. Use Graph for the per-node trace of a stored run.</p></div></div></div>`;
+}
+
+function tabApi(a){
+  const curl = `curl -N -X POST http://localhost:8000/v1/agents/${a.id}/chat \\\n  -H "Authorization: Bearer $AGENT0_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"message":"Where is order 4412?","session_id":"s_9f2"}'`;
+  return `<div class="split">
+    <div class="panel"><header>Chat, streaming<span class="sp"></span><button class="copy" data-copy="curl">Copy</button></header><pre id="curl">${esc(curl)}</pre>
+      <header>Run, synchronous</header><pre>POST /v1/agents/${esc(a.id)}/runs
+{"input":"...","timeout_s":60}
+
+→ {"run_id":"run_9f2a","output":"...","status":"ok"}</pre></div>
+    <div class="panel"><header>Endpoints</header><ul class="list" style="padding:0 12px">
+      <li><code>POST /v1/agents/${esc(a.id)}/chat</code><span class="sp"></span><span class="cap">SSE</span></li>
+      <li><code>POST /v1/agents/${esc(a.id)}/runs</code><span class="sp"></span><span class="cap">JSON</span></li>
+      <li><code>GET /v1/runs/{id}/events</code><span class="sp"></span><span class="cap">replay</span></li>
+      <li><code>POST /v1/hooks/${esc(a.id)}</code><span class="sp"></span><span class="cap">webhook</span></li>
+    </ul>
+    <header>Access</header><div class="body"><dl class="kv"><dt>Key</dt><dd><code>ag_live_••••••••••••3f9a</code></dd><dt>Scope</dt><dd>this agent</dd><dt>Created</dt><dd>2 days ago</dd></dl>
+      <p class="cap" style="margin:10px 0 0">v1 ships one key from <code>AGENT0_API_KEY</code>. Per-agent keys arrive in M4.</p></div></div></div>`;
+}
+
+function tabRuns(a){
+  const rows = RUNS.filter(r => r.agent === a.id);
+  return `<div class="table-scroll"><table class="table"><thead><tr><th>Run</th><th>Trigger</th><th>Started</th><th>Duration</th><th>State</th></tr></thead>
+    <tbody>${rows.map(r => `<tr><td><code>${r.id}</code></td><td>${r.trigger}</td><td>${r.started}</td><td class="num">${r.dur}</td><td>${chip(r.status === "ok" ? "ok" : "err")}</td></tr>`).join("") || `<tr><td colspan="5" class="cap">No runs yet. Use Run now, or POST to /runs.</td></tr>`}</tbody></table></div>`;
+}
+
+/* ---------- builder ---------- */
+function buildParts(){
+  const nodes = [], edges = []; let trigger = null;
+  BUILD_STEPS.slice(0, state.build.applied).forEach(s => {
+    if (s.node) nodes.push(s.node);
+    if (s.edge) edges.push(s.edge);
+    if (s.trigger) trigger = s.trigger;
+  });
+  return {nodes, edges, trigger};
+}
+
+function buildGraphSVG(){
+  const {nodes, edges} = buildParts();
+  const depth = {}; nodes.forEach(n => depth[n.id] = 0);
+  edges.forEach(([a,b]) => { if (depth[b] !== undefined) depth[b] = Math.max(depth[b], (depth[a] ?? 0) + 1); });
+  const cols = {}; nodes.forEach(n => (cols[depth[n.id]] = cols[depth[n.id]] || []).push(n));
+  const depthKeys = Object.keys(cols).map(Number);
+  const rows = Math.max(...Object.values(cols).map(c => c.length));
+  const W = 150, H = 54, GX = 178, GY = 84;
+  const pos = {};
+  Object.entries(cols).forEach(([d, list]) => list.forEach((n, i) => {
+    pos[n.id] = {x: 8 + d * GX, y: 8 + (rows - list.length) * GY / 2 + i * GY};
+  }));
+  const width = 16 + Math.max(...depthKeys) * GX + W;
+  const height = 16 + rows * GY;
+  const newest = nodes[nodes.length - 1];
+  const boxes = nodes.map(n => {
+    const p = pos[n.id], building = state.build.running && n.id === newest.id;
+    const sel = state.build.sel === n.id;
+    return `<g data-node="${esc(n.id)}" role="button" tabindex="0" aria-label="Node ${esc(n.id)}, ${esc(n.type)}">
+      <rect class="n${building ? " building" : ""}${sel ? " sel" : ""}" x="${p.x}" y="${p.y}" width="${W}" height="${H}" rx="7"/>
+      <text class="t" x="${p.x + 12}" y="${p.y + 22}">${esc(n.id)}</text>
+      <text class="s" x="${p.x + 12}" y="${p.y + 38}">${esc(n.type)}${n.label ? " · " + esc(n.label) : ""}</text>
+    </g>`;
+  }).join("");
+  const lines = edges.map(([a,b]) => {
+    const A = pos[a], B = pos[b]; if (!A || !B) return "";
+    const x1 = A.x + W, y1 = A.y + H / 2, x2 = B.x, y2 = B.y + H / 2, mid = (x1 + x2) / 2;
+    return `<path class="ln" d="M${x1} ${y1} C${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}" marker-end="url(#barw)"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Draft graph: ${nodes.map(n => n.id).join(" to ")}">
+    <defs><marker id="barw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arw"/></marker></defs>
+    ${lines}${boxes}</svg>`;
+}
+
+/* ---------- node inspector ---------- */
+const PY_KW = new Set(["def","return","if","else","elif","for","while","in","not","and","or","import","from","as","raise","with","try","except","finally","pass","None","True","False","lambda","class","global","yield","break","continue","assert","is"]);
+const PY_BUILTINS = new Set(["int","str","float","bool","dict","list","len","range","print","isinstance","open"]);
+function highlightPy(src){
+  const out = []; let i = 0; const n = src.length;
+  const push = (cls, text) => out.push(cls ? `<span class="${cls}">${esc(text)}</span>` : esc(text));
+  while (i < n){
+    const ch = src[i];
+    if (ch === "#"){ let j = src.indexOf("\n", i); if (j < 0) j = n; push("c-com", src.slice(i, j)); i = j; continue; }
+    if (ch === '"' || ch === "'"){
+      const triple = src.slice(i, i + 3) === ch.repeat(3);
+      const q = triple ? ch.repeat(3) : ch;
+      let j = i + q.length;
+      while (j < n){
+        if (src[j] === "\\"){ j += 2; continue; }
+        if (src.slice(j, j + q.length) === q){ j += q.length; break; }
+        j++;
+      }
+      push("c-str", src.slice(i, j)); i = j; continue;
+    }
+    if (ch === "@" && /[A-Za-z_]/.test(src[i + 1] || "")){
+      let j = i + 1; while (j < n && /[A-Za-z0-9_.]/.test(src[j])) j++;
+      push("c-dec", src.slice(i, j)); i = j; continue;
+    }
+    if (/[A-Za-z_]/.test(ch)){
+      let j = i; while (j < n && /[A-Za-z0-9_]/.test(src[j])) j++;
+      const word = src.slice(i, j), prev = src[i - 1] || "", next = src[j] || "";
+      if (PY_KW.has(word)) push("c-kw", word);
+      else if (PY_BUILTINS.has(word) && next === "(") push("c-call", word);
+      else if (next === "(") push("c-call", word);
+      else if (prev === "d" && src[i - 2] === "e" && src[i - 3] === "f" && /\s/.test(src[i - 4] || " ")) push("c-fn", word);
+      else push("", word);
+      i = j; continue;
+    }
+    if (/[0-9]/.test(ch)){
+      let j = i; while (j < n && /[0-9._]/.test(src[j])) j++;
+      push("c-num", src.slice(i, j)); i = j; continue;
+    }
+    push("", ch); i++;
+  }
+  return out.join("");
+}
+function editorHTML(name, src, nodeId){
+  return `<div class="editor">
+    <div class="ed-head"><span>${esc(name)}.py</span><span class="sp"></span><span>Python</span></div>
+    <div class="ed-wrap"><pre class="ed-hl" id="ed-hl-${esc(nodeId)}" aria-hidden="true">${highlightPy(src)}</pre>
+      <textarea class="ed-in" data-code-node="${esc(nodeId)}" spellcheck="false" aria-label="Code for ${esc(name)}">${esc(src)}</textarea></div>
+  </div>`;
+}
+function isDirty(id){
+  const b = state.build;
+  return JSON.stringify(b.cfg[id] || null) !== JSON.stringify(b.base[id] || null);
+}
+function inspFootHTML(dirty){
+  return `<span class="cap">${dirty ? "Unsaved changes" : "No changes"}</span><span class="sp"></span>
+    <button class="btn" data-insp-reset ${dirty ? "" : "disabled"}>Discard</button>
+    <button class="btn primary" data-insp-apply ${dirty ? "" : "disabled"}>Apply</button>`;
+}
+function refreshInspFoot(){
+  const foot = document.getElementById("insp-foot");
+  if (foot) foot.innerHTML = inspFootHTML(isDirty(state.build.sel));
+}
+
+function inspectorHTML(){
+  const b = state.build;
+  if (!b.sel) return `<aside class="insp" aria-label="Node inspector"><div class="insp-head"><b>Node</b></div>
+    <div class="insp-body"><p class="cap">Select a node to see its settings, API keys and code.</p></div></aside>`;
+  const node = buildParts().nodes.find(n => n.id === b.sel);
+  if (!node) return "";
+  const cfg = b.cfg[b.sel], dirty = isDirty(b.sel), reveal = !!b.reveal[b.sel];
+  const fields = cfg.settings.map(s => `<div class="field"><label for="f-${esc(b.sel)}-${esc(s.k)}">${esc(s.label)}</label>` +
+    (s.type === "select"
+      ? `<select id="f-${esc(b.sel)}-${esc(s.k)}" data-setting="${esc(s.k)}">${s.options.map(o => `<option${o === s.value ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>`
+      : `<input id="f-${esc(b.sel)}-${esc(s.k)}" type="${s.type === "number" ? "number" : "text"}" value="${esc(s.value)}" data-setting="${esc(s.k)}">`) +
+    `</div>`).join("");
+  const keys = cfg.keys.map((k, i) => `<div class="keyrow">
+      <input value="${esc(k.name)}" data-key-name="${i}" aria-label="Key name">
+      <input type="${reveal ? "text" : "password"}" value="${esc(k.value)}" placeholder="${k.set ? "" : "not set"}" data-key-value="${i}" aria-label="Value for ${esc(k.name)}">
+      <button class="btn ghost" data-key-reveal aria-label="Show value">${reveal ? "Hide" : "Show"}</button>
+      <button class="btn ghost" data-key-remove="${i}" aria-label="Remove ${esc(k.name)}">Remove</button>
+    </div>`).join("");
+  return `<aside class="insp" aria-label="Node ${esc(node.id)} settings">
+    <div class="insp-head"><b>${esc(node.id)}</b><span class="chip"><span class="dot"></span>${esc(node.type)}</span><span class="sp"></span>
+      <button class="btn ghost" data-insp-close aria-label="Close inspector">Close</button></div>
+    <div class="insp-body">
+      <h4>Settings</h4>${fields || `<p class="cap">No settings for this node type.</p>`}
+      <h4>API keys</h4>
+      ${keys || `<p class="cap">No keys attached. Add one below.</p>`}
+      <div class="keyadd">
+        <input id="new-key-name" placeholder="NAME" aria-label="New key name">
+        <input id="new-key-value" type="password" placeholder="value" aria-label="New key value">
+        <button class="btn" data-key-add>Add</button>
+      </div>
+      <p class="cap">Keys are stored encrypted and injected into this node only. They never appear in the spec, the logs, or the trace.</p>
+      ${cfg.code ? `<h4>Code</h4>${editorHTML(cfg.code.name, cfg.code.src, node.id)}<p class="cap">Edits apply to the draft. The builder re-runs the node's test before Save is enabled.</p>` : ""}
+    </div>
+    <div class="insp-foot" id="insp-foot">${inspFootHTML(dirty)}</div>
+  </aside>`;
+}
+
+function buildGraphHTML(){
+  const {nodes, trigger} = buildParts();
+  if (!nodes.length) return `<p class="cap">No nodes yet. Describe the agent and the builder adds them here as it writes the spec.</p>`;
+  const complete = state.build.applied >= BUILD_STEPS.length;
+  return `<div class="graph-split">
+    <div class="build-scroll">
+      <div class="vtrigger">${trigger ? `trigger <code>${esc(trigger.cron)}</code>` : "trigger none yet"}</div>
+      <div class="canvas">${buildGraphSVG()}</div>
+      <p class="cap">${state.build.running ? "Building: the dashed node was just added." : complete ? "Graph complete." : "Draft graph. Nodes appear here as the builder writes the spec."} Select a node to configure it.</p>
+    </div>
+    ${inspectorHTML()}</div>`;
+}
+
+function yamlVal(v, type){
+  if (type === "number") return String(v);
+  return '"' + String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
+}
+function draftYaml(){
+  const {nodes, edges, trigger} = buildParts();
+  const cfg = state.build.cfg;
+  const lines = ["version: 1", "id: pricing-watch", "kind: flow"];
+  if (nodes.length){
+    lines.push("nodes:");
+    nodes.forEach(n => {
+      const parts = [`id: ${n.id}`, `type: ${n.type}`];
+      if (n.label) parts.push(`${n.type === "tool" ? "tool" : "fn"}: ${n.label}`);
+      (cfg[n.id]?.settings || []).forEach(s => parts.push(`${s.k}: ${yamlVal(s.value, s.type)}`));
+      const names = (cfg[n.id]?.keys || []).filter(k => k.name).map(k => k.name);
+      if (names.length) parts.push(`secrets: [${names.join(", ")}]`);
+      lines.push(`  - {${parts.join(", ")}}`);
+    });
+  } else lines.push("nodes: []");
+  lines.push("edges: [" + edges.map(e => `[${e[0]}, ${e[1]}]`).join(", ") + "]");
+  if (trigger) lines.push(`trigger: {type: ${trigger.type}, cron: "${trigger.cron}"}`);
+  return lines.join("\n");
+}
+
+function buildChecksHTML(){
+  const b = state.build, complete = b.applied >= BUILD_STEPS.length;
+  const row = (label, st, note) => `<li>${label}<span class="sp"></span>${st === "ok" ? `<span class="chip ok"><span class="dot"></span>${note}</span>` : st === "err" ? `<span class="chip err"><span class="dot"></span>${note}</span>` : `<span class="chip"><span class="dot"></span>${note}</span>`}</li>`;
+  return `<ul class="list">
+    ${row("Schema", "ok", "valid")}
+    ${row("Tools resolve", b.applied >= 4 ? "ok" : "err", b.applied >= 4 ? "all pass" : "scrape_pricing failed")}
+    ${row("Trigger", b.applied >= 9 ? "ok" : "todo", b.applied >= 9 ? "cron 0 8 * * *" : "none")}
+    ${row("Test run", complete ? "ok" : "todo", complete ? "passed" : "not run")}
+  </ul>
+  <p class="cap">Save stays disabled until every row is green.</p>`;
+}
+
+function stepSummary(s){
+  if (s.node) return {args:`{"op":"add_node","id":"${s.node.id}","type":"${s.node.type}"}`, out:`node ${s.node.id} added`};
+  if (s.edge) return {args:`{"op":"add_edge","from":"${s.edge[0]}","to":"${s.edge[1]}"}`, out:"edge added"};
+  if (s.tool) return {args:`{"name":"${s.tool}"}`, out:'test passed: {"price":29}'};
+  if (s.trigger) return {args:`{"type":"${s.trigger.type}","cron":"${s.trigger.cron}"}`, out:"trigger set"};
+  return {args:'{"input":{"url":"https://acme.io/pricing"}}', out:'{"changed":false,"price":29}'};
+}
+
+function buildPanel(){
+  const b = state.build, complete = b.applied >= BUILD_STEPS.length;
+  const {nodes} = buildParts();
+  const tabs = [["chat","Chat",""],["graph","Graph",nodes.length],["spec","Spec",""],["checks","Checks",""]];
+  if (!tabs.some(t => t[0] === state.btab)) state.btab = "chat";
+  const inner = state.btab === "chat"
+    ? `<div class="stream" id="stream" aria-live="polite">${state.buildChat.map(r => rowHTML(r)).join("")}</div>
+       <div class="composer">
+         <textarea id="input" placeholder="Describe the agent, or ask for a change" aria-label="Message" ${b.running ? "disabled" : ""}></textarea>
+         ${b.running ? `<button class="btn" data-stop-build>Stop</button>` : `<button class="btn primary" data-send>Send</button>`}
+       </div>
+       <div class="hint">Nothing is saved until the spec validates, every tool passes its test, and one test run succeeds.</div>`
+    : state.btab === "graph" ? buildGraphHTML()
+    : `<div class="build-scroll">${state.btab === "spec" ? `<pre>${esc(draftYaml())}</pre>` : buildChecksHTML()}</div>`;
+  return `<div class="build">
+    <div class="tabs" role="tablist">${tabs.map(([id,label,n]) => `<button role="tab" aria-selected="${state.btab === id}" data-btab="${id}">${label}${n !== "" ? `<b>${n}</b>` : ""}</button>`).join("")}</div>
+    <div class="build-body">${inner}</div></div>`;
+}
+
+function viewBuild(){
+  const b = state.build, complete = b.applied >= BUILD_STEPS.length;
+  return `<div class="pagehead"><div><h1>Build</h1><p class="sub">Describe the agent. The builder writes the spec, adds nodes to the graph, and runs it once before anything is saved.</p></div><span class="sp"></span>
+    <span class="chip ${b.saved || complete ? "ok" : "warn"}"><span class="dot"></span>${b.saved ? "saved" : complete ? "ready to save" : "draft"}</span>
+    <button class="btn" data-reset-build>Reset draft</button>
+    <button class="btn primary" data-save ${complete && !b.saved ? "" : "disabled"}>${b.saved ? "Saved" : "Save agent"}</button></div>
+    ${state.mode === "first" ? `<div class="alert"><div><b>No model key set</b>Set <code>AGENT0_MODEL</code> and the provider key, then restart. The builder cannot test anything until a provider responds.</div></div>` : ""}
+    ${buildPanel()}`;
+}
+
+function viewTools(){
+  const rows = TOOLS.map(t => `<tr>
+    <td><b>${esc(t.name)}</b><div class="cap">${esc(t.desc)}</div></td>
+    <td>${t.kind}</td><td class="num">${t.used}</td>
+    <td>${t.test === "ok" ? `<span class="chip ok"><span class="dot"></span>passed</span>` : `<span class="chip err"><span class="dot"></span>failed</span>`}</td>
+    <td>${t.src ? `<details class="tool"><summary>source<span class="meta">${t.kind}</span></summary><pre>${esc(t.src)}\n\nschema ${esc(t.schema)}\n\nlast test\n${esc(t.testOut)}</pre></details>` : `<span class="cap">no source</span>`}</td>
+  </tr>`).join("");
+  return `<div class="pagehead"><div><h1>Tools</h1><p class="sub">Builtins ship with the server. Generated tools are Python functions the builder wrote and tested. MCP entries are servers discovered at agent build time.</p></div><span class="sp"></span><button class="btn" data-nav="build">Create in Build</button></div>
+    <div class="table-scroll"><table class="table"><thead><tr><th>Tool</th><th>Kind</th><th>Used by</th><th>Last test</th><th>Source</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="cap">Generated tools run in the server process with full privileges. That is the accepted trade for v1.</p>`;
+}
+
+function viewRuns(){
+  return `<div class="pagehead"><div><h1>Runs</h1><p class="sub">Every trigger lands here: chat turns, API runs, webhooks, cron. Frames are stored, so a trace replays without re-running.</p></div><span class="sp"></span>
+    <select class="btn" aria-label="Filter by agent"><option>All agents</option>${AGENTS.map(a => `<option>${a.id}</option>`).join("")}</select>
+    <select class="btn" aria-label="Filter by state"><option>All states</option><option>ok</option><option>failed</option></select></div>
+    <div class="table-scroll"><table class="table"><thead><tr><th>Run</th><th>Agent</th><th>Trigger</th><th>Started</th><th>Duration</th><th>State</th></tr></thead>
+    <tbody>${RUNS.map(r => `<tr><td><code>${r.id}</code></td><td>${r.agent}</td><td>${r.trigger}</td><td>${r.started}</td><td class="num">${r.dur}</td><td>${chip(r.status === "ok" ? "ok" : "err")}</td></tr>`).join("")}</tbody></table></div>
+    <p class="cap">Retention: 30 days of frames. Not configurable in this mock.</p>`;
+}
+
+function viewSettings(){
+  const rows = [
+    ["AGENT0_MODEL", state.mode === "first" ? null : "openai/gpt-4o-mini", "default model for new agents"],
+    ["OPENAI_API_KEY", state.mode === "degraded" ? "rejected" : state.mode === "first" ? null : "present", "provider key, never shown"],
+    ["ANTHROPIC_API_KEY", state.mode === "first" ? null : "present", "used by docs-qa"],
+    ["AGENT0_DB", "./data/agent0.db", "specs, runs, frames, conversation state"],
+    ["AGENT0_API_KEY", "present", "bearer key for /v1"],
+    ["AGENT0_HTTP_TIMEOUT_S", "120", "default run timeout"]
+  ];
+  return `<div class="pagehead"><div><h1>Settings</h1><p class="sub">agent0 reads configuration from the environment. Change it, restart the service, reload this page.</p></div></div>
+    <div class="table-scroll"><table class="table"><thead><tr><th>Variable</th><th>Value</th><th>Notes</th></tr></thead>
+    <tbody>${rows.map(([k,v,n]) => `<tr><td><code>${k}</code></td><td>${v === null ? `<span class="chip err"><span class="dot"></span>missing</span>` : v === "rejected" ? `<span class="chip err"><span class="dot"></span>401 from provider</span>` : v === "present" ? `<span class="chip ok"><span class="dot"></span>set</span>` : `<code>${esc(v)}</code>`}</td><td class="cap">${n}</td></tr>`).join("")}</tbody></table></div>
+    <div class="panel" style="margin-top:16px"><header>Runtime</header><div class="body"><dl class="kv">
+      <dt>CrewAI</dt><dd class="num">1.15.51 (pinned)</dd>
+      <dt>Python</dt><dd class="num">3.12</dd>
+      <dt>Generated tools</dt><dd>in process, no isolation</dd>
+      <dt>Workers</dt><dd class="num">1</dd>
+    </dl></div></div>`;
+}
+
+function scrollStream(){ const s = document.getElementById("stream"); if (s) s.scrollTop = s.scrollHeight; }
+
+function render(){
+  CODE.length = 0;
+  nav();
+  const v = document.getElementById("view");
+  const map = {agents:viewAgents, agent:viewAgent, build:viewBuild, tools:viewTools, runs:viewRuns, settings:viewSettings};
+  v.className = state.view === "build" ? "build-view" : "";
+  v.innerHTML = (map[state.view] || viewAgents)();
+  scrollStream();
+}
+
+function send(){
+  const box = document.getElementById("input");
+  const text = box ? box.value.trim() : "";
+  if (!text || state.sending) return;
+  if (state.view === "build"){ sendBuild(text); return; }
+  const sess = state.session;
+  (T[sess] = T[sess] || []).push({role:"you", text});
+  state.sending = true;
+  state.trace = [
+    {st:"run", label:"crm.upsert", kind:"tool", note:"running", dur:"…"},
+    {st:"run", label:"llm_stream_chunk", kind:"llm", note:"streaming", dur:""}
+  ];
+  state.pending = {role:"agent", text:"", streaming:true};
+  render();
+  const reply = M("Order **4412** is in transit and due Thursday.", "", "- Carrier: DHL", "- Last scan: 06:10, Leipzig", "", "I can watch it and ping you when it moves.");
+  let i = 0, chunks = 0;
+  state.timer = setInterval(() => {
+    i += 5; chunks++;
+    state.pending.text = reply.slice(0, i);
+    const el = document.getElementById("typing");
+    if (el) el.innerHTML = md(state.pending.text);
+    if (i > 25 && state.trace[0].st === "run"){ state.trace[0].st = "done"; state.trace[0].note = "ok"; state.trace[0].dur = "388 ms"; }
+    state.trace[1].dur = chunks + " chunks";
+    const body = document.getElementById("rtab-body");
+    if (body && state.rtab === "trace") body.innerHTML = traceHTML();
+    scrollStream();
+    if (i >= reply.length){
+      clearInterval(state.timer); state.timer = null;
+      T[sess].push({role:"agent", text:reply});
+      state.pending = null; state.sending = false;
+      state.trace[1].st = "done"; state.trace[1].note = "ok";
+      render();
+    }
+  }, 45);
+}
+
+function stop(){
+  if (state.timer){ clearInterval(state.timer); state.timer = null; }
+  if (state.pending){
+    T[state.session].push({role:"agent", text:state.pending.text + "\n\n_(stopped)_"});
+    state.pending = null;
+  }
+  state.sending = false;
+  state.trace.forEach(t => { if (t.st === "run"){ t.st = "err"; t.note = "cancelled"; } });
+  render();
+}
+
+function sendBuild(text){
+  const b = state.build;
+  state.buildChat.push({role:"you", text});
+  if (b.applied >= BUILD_STEPS.length){
+    state.buildChat.push({role:"agent", text:"The draft is complete and tested. Use **Save agent** to store it, or tell me what to change and I will edit the spec."});
+    render();
+    return;
+  }
+  b.running = true;
+  render();
+  const tick = () => {
+    if (!b.running) return;
+    const step = BUILD_STEPS[b.applied];
+    const sum = stepSummary(step);
+    state.buildChat.push({role:"tool", name:step.tool ? "create_tool" : step.test ? "test_run" : "write_spec", dur:"0.4s", args:sum.args, out:sum.out});
+    if (step.say) state.buildChat.push({role:"agent", text:step.say});
+    b.applied++;
+    if (b.applied >= BUILD_STEPS.length) b.running = false;
+    render();
+    if (b.running) setTimeout(tick, 500);
+  };
+  setTimeout(tick, 350);
+}
+
+function newSession(){
+  const id = "s_" + Math.random().toString(36).slice(2, 5);
+  SESSIONS.unshift({id, title:"New session", when:"now"});
+  T[id] = [];
+  state.session = id; state.trace = []; state.pending = null;
+  render();
+}
+
+function newThread(){
+  state.build = {applied:0, running:false, saved:false, sel:null, reveal:{}, cfg:cloneCfg(NODE_DEFAULTS), base:cloneCfg(NODE_DEFAULTS)};
+  state.buildChat = [{role:"agent", text:"Describe the agent you want. I will write the spec, add nodes to the graph, and run it once before anything is saved."}];
+  render();
+}
+
+function saveBuild(){
+  state.build.saved = true;
+  state.buildChat.push({role:"agent", text:"Saved as `pricing-watch`. It is live at `POST /v1/agents/pricing-watch/chat` and runs on the schedule."});
+  render();
+}
+
+document.addEventListener("click", e => {
+  const b = state.build;
+  const navEl = e.target.closest("[data-nav]");
+  if (navEl){ state.view = navEl.dataset.nav; render(); return; }
+  const open = e.target.closest("[data-open]");
+  if (open){ state.view = "agent"; state.agent = open.dataset.open; state.tab = open.dataset.tab; render(); return; }
+  const tab = e.target.closest("[data-tab]");
+  if (tab){ state.tab = tab.dataset.tab; render(); return; }
+  const rt = e.target.closest("[data-rtab]");
+  if (rt){ state.rtab = rt.dataset.rtab; render(); return; }
+  const bt = e.target.closest("[data-btab]");
+  if (bt){ state.btab = bt.dataset.btab; render(); return; }
+  const sess = e.target.closest("[data-session]");
+  if (sess){ state.session = sess.dataset.session; state.trace = []; render(); return; }
+
+  /* node inspector */
+  const nodeEl = e.target.closest("[data-node]");
+  if (nodeEl){ b.sel = nodeEl.dataset.node; render(); return; }
+  if (e.target.closest("[data-insp-close]")){ b.sel = null; render(); return; }
+  if (e.target.closest("[data-key-reveal]")){ b.reveal[b.sel] = !b.reveal[b.sel]; render(); return; }
+  const rm = e.target.closest("[data-key-remove]");
+  if (rm){ b.cfg[b.sel].keys.splice(+rm.dataset.keyRemove, 1); refreshInspFoot(); return; }
+  if (e.target.closest("[data-key-add]")){
+    const name = document.getElementById("new-key-name").value.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_");
+    const value = document.getElementById("new-key-value").value;
+    if (name){ b.cfg[b.sel].keys.push({name, value, set:value !== ""}); render(); }
+    return;
+  }
+  if (e.target.closest("[data-insp-apply]")){
+    b.base[b.sel] = cloneCfg(b.cfg[b.sel]);
+    state.buildChat.push({role:"agent", text:`Applied changes to \`${b.sel}\`. I will re-run its test before Save is enabled.`});
+    render();
+    return;
+  }
+  if (e.target.closest("[data-insp-reset]")){
+    b.cfg[b.sel] = cloneCfg(b.base[b.sel]);
+    render();
+    return;
+  }
+
+  if (e.target.closest("[data-new-session]")){ newSession(); return; }
+  if (e.target.closest("[data-reset-build]")){ newThread(); return; }
+  if (e.target.closest("[data-save]")){ saveBuild(); return; }
+  if (e.target.closest("[data-stop-build]")){ state.build.running = false; render(); return; }
+  if (e.target.closest("[data-send]")){ send(); return; }
+  if (e.target.closest("[data-stop]")){ stop(); return; }
+  if (e.target.closest("[data-run]")){ alert("Mock: this would start a run and stream frames."); return; }
+  const code = e.target.closest("[data-code]");
+  if (code){
+    navigator.clipboard.writeText(CODE[+code.dataset.code] || "");
+    code.textContent = "Copied"; setTimeout(() => code.textContent = "Copy", 1200);
+    return;
+  }
+  const copy = e.target.closest("[data-copy]");
+  if (copy){
+    navigator.clipboard.writeText(document.getElementById(copy.dataset.copy).innerText);
+    copy.textContent = "Copied"; setTimeout(() => { copy.textContent = "Copy"; }, 1200);
+  }
+});
+document.addEventListener("scroll", e => {
+  const t = e.target;
+  if (t.classList && t.classList.contains("ed-in")){
+    const hl = document.getElementById("ed-hl-" + t.dataset.codeNode);
+    if (hl){ hl.scrollTop = t.scrollTop; hl.scrollLeft = t.scrollLeft; }
+  }
+}, true);
+document.addEventListener("input", e => {
+  const b = state.build, t = e.target;
+  if (!b.sel || !b.cfg[b.sel]) return;
+  if (t.dataset.setting){
+    const s = b.cfg[b.sel].settings.find(x => x.k === t.dataset.setting);
+    if (s){ s.value = s.type === "number" ? Number(t.value) : t.value; refreshInspFoot(); }
+    return;
+  }
+  if (t.dataset.keyValue !== undefined){
+    const k = b.cfg[b.sel].keys[+t.dataset.keyValue];
+    if (k){ k.value = t.value; k.set = t.value !== ""; refreshInspFoot(); }
+    return;
+  }
+  if (t.dataset.keyName !== undefined){
+    const k = b.cfg[b.sel].keys[+t.dataset.keyName];
+    if (k){ k.name = t.value; refreshInspFoot(); }
+    return;
+  }
+  if (t.dataset.codeNode){
+    const code = b.cfg[t.dataset.codeNode].code;
+    code.src = t.value;
+    const hl = document.getElementById("ed-hl-" + t.dataset.codeNode);
+    if (hl) hl.innerHTML = highlightPy(code.src);
+    refreshInspFoot();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "input" && e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); }
+  if (e.key === "Enter" && e.target.matches("tr[data-open]")){ e.target.click(); }
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-node]")){ e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", {bubbles:true})); }
+  if (e.target.classList && e.target.classList.contains("ed-in") && e.key === "Tab"){
+    e.preventDefault();
+    const t = e.target, s = t.selectionStart, end = t.selectionEnd;
+    t.setRangeText("    ", s, end, "end");
+    t.dispatchEvent(new Event("input", {bubbles:true}));
+  }
+});
+document.getElementById("state").addEventListener("change", e => { state.mode = e.target.value; render(); });
+
+const root = document.documentElement;
+function applyTheme(t){ root.setAttribute("data-theme", t); localStorage.setItem("agent0.theme", t); }
+applyTheme(localStorage.getItem("agent0.theme") || "auto");
+document.getElementById("theme").addEventListener("click", () => {
+  const cur = root.getAttribute("data-theme");
+  const dark = cur === "dark" || (cur === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(dark ? "light" : "dark");
+});
+
+render();
+</script>
+</body>
+</html>

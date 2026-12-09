@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent0 build plan</title>
+<style>
+:root{
+  --bg: oklch(0.985 0.006 250);
+  --surface: oklch(0.997 0.004 250);
+  --surface-2: oklch(0.962 0.008 250);
+  --surface-3: oklch(0.935 0.011 250);
+  --border: oklch(0.90 0.011 250);
+  --border-strong: oklch(0.80 0.016 250);
+  --fg: oklch(0.22 0.02 250);
+  --fg-2: oklch(0.36 0.018 250);
+  --muted: oklch(0.46 0.016 250);
+  --accent: oklch(0.55 0.17 255);
+  --accent-fg: oklch(0.99 0.01 255);
+  --accent-soft: oklch(0.955 0.03 255);
+  --success: oklch(0.55 0.14 150);
+  --warning: oklch(0.62 0.14 75);
+  --error: oklch(0.55 0.19 25);
+  --ink: oklch(0.24 0.02 250);
+  --ink-fg: oklch(0.985 0.006 250);
+  --t-xs: .75rem; --t-sm: .8125rem; --t-base: .875rem; --t-md: 1rem; --t-lg: 1.25rem; --t-xl: 1.625rem;
+  --r: 6px; --r-lg: 10px;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-theme="auto"]{
+    --bg: oklch(0.17 0.012 250); --surface: oklch(0.205 0.013 250); --surface-2: oklch(0.235 0.015 250);
+    --surface-3: oklch(0.285 0.018 250); --border: oklch(0.30 0.018 250); --border-strong: oklch(0.41 0.022 250);
+    --fg: oklch(0.94 0.01 250); --fg-2: oklch(0.82 0.012 250); --muted: oklch(0.69 0.014 250);
+    --accent: oklch(0.72 0.14 255); --accent-fg: oklch(0.17 0.03 255); --accent-soft: oklch(0.30 0.07 255);
+    --success: oklch(0.72 0.14 150); --warning: oklch(0.77 0.13 75); --error: oklch(0.69 0.17 25);
+    --ink: oklch(0.93 0.01 250); --ink-fg: oklch(0.18 0.014 250);
+  }
+}
+:root[data-theme="dark"]{
+  --bg: oklch(0.17 0.012 250); --surface: oklch(0.205 0.013 250); --surface-2: oklch(0.235 0.015 250);
+  --surface-3: oklch(0.285 0.018 250); --border: oklch(0.30 0.018 250); --border-strong: oklch(0.41 0.022 250);
+  --fg: oklch(0.94 0.01 250); --fg-2: oklch(0.82 0.012 250); --muted: oklch(0.69 0.014 250);
+  --accent: oklch(0.72 0.14 255); --accent-fg: oklch(0.17 0.03 255); --accent-soft: oklch(0.30 0.07 255);
+  --success: oklch(0.72 0.14 150); --warning: oklch(0.77 0.13 75); --error: oklch(0.69 0.17 25);
+  --ink: oklch(0.93 0.01 250); --ink-fg: oklch(0.18 0.014 250);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--t-base)/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:2px}
+code{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:9px;height:9px;background:var(--accent);border-radius:2px;display:block}
+.brand span{color:var(--muted);font-weight:450}
+.topbar .meter{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.bar{flex:1;height:6px;background:var(--surface-3);border-radius:99px;overflow:hidden;max-width:420px}
+.bar b{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .2s ease-out}
+.count{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.topbar .tools{display:flex;align-items:center;gap:8px}
+
+.btn{font:inherit;font-size:var(--t-sm);padding:6px 10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg);border-radius:var(--r);cursor:pointer;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{background:var(--surface-3)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--r);overflow:hidden}
+.seg button{font:inherit;font-size:var(--t-sm);padding:6px 10px;border:0;background:var(--surface);color:var(--fg-2);cursor:pointer}
+.seg button+button{border-left:1px solid var(--border)}
+.seg button[aria-pressed="true"]{background:var(--surface-3);color:var(--fg);font-weight:600}
+
+/* layout */
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:216px minmax(0,1fr);gap:32px;padding:28px 20px 96px}
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 88px);overflow:auto}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.toc a{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:var(--r);color:var(--fg-2);text-decoration:none;font-size:var(--t-sm)}
+.toc a:hover{background:var(--surface-2);color:var(--fg)}
+.toc .dot{width:7px;height:7px;border-radius:99px;background:var(--surface-3);flex:none}
+.toc .dot.part{background:var(--warning)}
+.toc .dot.done{background:var(--success)}
+.toc .num{color:var(--muted);font-variant-numeric:tabular-nums;width:1.4em}
+main{min-width:0}
+section{padding:8px 0 36px;border-top:1px solid var(--border)}
+section:first-child{border-top:0}
+h1{font-size:var(--t-xl);line-height:1.25;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:var(--t-lg);line-height:1.3;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:var(--t-md);margin:24px 0 8px}
+p{margin:0 0 12px;max-width:74ch}
+.lede{color:var(--fg-2);max-width:72ch}
+ul{margin:0 0 12px;padding-left:18px;max-width:74ch}
+li{margin:0 0 4px}
+.eyebrow{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 6px}
+
+/* status strip */
+.strip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.ms-pill{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);font-size:var(--t-sm);text-decoration:none;color:var(--fg)}
+.ms-pill:hover{border-color:var(--border-strong)}
+.ms-pill .dot{width:7px;height:7px;border-radius:99px;background:var(--surface-3)}
+.ms-pill.part .dot{background:var(--warning)}
+.ms-pill.done .dot{background:var(--success)}
+.ms-pill .pct{color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* tables */
+.table{width:100%;border-collapse:collapse;margin:0 0 12px;font-size:var(--t-sm)}
+.table th,.table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.table th{font-weight:600;color:var(--muted);font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em}
+.table td:first-child{white-space:nowrap}
+.table tr:last-child td{border-bottom:0}
+.table-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-bottom:12px}
+
+/* code */
+.code{position:relative;border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin:0 0 12px;overflow:hidden}
+.code header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--surface-2);font-size:var(--t-xs);color:var(--muted)}
+.code pre{margin:0;padding:12px;overflow-x:auto;font-family:var(--mono);font-size:var(--t-sm);line-height:1.55}
+.copy{font:inherit;font-size:var(--t-xs);padding:3px 8px;border:1px solid var(--border-strong);background:var(--surface);color:var(--fg-2);border-radius:var(--r);cursor:pointer}
+.copy:hover{background:var(--surface-3)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* diagram */
+.diagram{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:12px;margin-bottom:12px;overflow-x:auto}
+.diagram svg{display:block;width:100%;height:auto;min-width:680px}
+.diagram text{font-family:var(--sans);fill:var(--fg)}
+.diagram .t{font-size:12.5px}
+.diagram .s{font-size:11px;fill:var(--muted)}
+.diagram .box{fill:var(--surface-2);stroke:var(--border-strong)}
+.diagram .box.hot{fill:var(--accent-soft);stroke:var(--accent)}
+.diagram .ln{stroke:var(--border-strong);fill:none;stroke-width:1.25}
+.diagram .arw{fill:var(--border-strong)}
+
+/* milestones */
+.ms{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);margin-bottom:14px;overflow:hidden}
+.ms>header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.ms h3{margin:0;font-size:var(--t-md)}
+.ms .id{font-family:var(--mono);font-size:var(--t-xs);color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 6px}
+.ms .sp{flex:1}
+.ms .bar{max-width:160px}
+.ms .state{font-size:var(--t-xs);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ms .goal{padding:10px 14px 0;color:var(--fg-2);font-size:var(--t-sm);max-width:74ch}
+.ms .done-when{margin:8px 14px 0;padding:8px 10px;background:var(--surface-2);border-radius:var(--r);font-size:var(--t-sm);max-width:74ch}
+.ms .done-when b{color:var(--muted);font-weight:600;font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;display:block;margin-bottom:2px}
+.tasks{list-style:none;margin:10px 0 0;padding:0}
+.tasks li{border-top:1px solid var(--border)}
+.tasks label{display:flex;gap:10px;align-items:flex-start;padding:8px 14px;cursor:pointer;font-size:var(--t-sm)}
+.tasks label:hover{background:var(--surface-2)}
+.tasks input{margin-top:3px;accent-color:var(--accent);width:15px;height:15px;flex:none}
+.tasks .checked span{color:var(--muted)}
+.notes{padding:0 14px 12px}
+.notes textarea{width:100%;min-height:54px;resize:vertical;font:inherit;font-size:var(--t-sm);padding:8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--fg)}
+.notes textarea::placeholder{color:var(--muted)}
+.hide{display:none !important}
+
+.tag{display:inline-block;font-size:var(--t-xs);padding:1px 7px;border:1px solid var(--border);border-radius:99px;color:var(--fg-2);background:var(--surface-2)}
+.tag.ok{color:var(--success);border-color:color-mix(in oklch, var(--success) 40%, var(--border))}
+.tag.warn{color:var(--warning);border-color:color-mix(in oklch, var(--warning) 40%, var(--border))}
+.tag.no{color:var(--error);border-color:color-mix(in oklch, var(--error) 40%, var(--border))}
+
+.qlist{list-style:none;padding:0;margin:0}
+.qlist li{border:1px solid var(--border);border-radius:var(--r-lg);background:var(--surface);padding:12px 14px;margin-bottom:8px}
+.qlist b{display:block;margin-bottom:4px}
+.qlist span{color:var(--fg-2);font-size:var(--t-sm)}
+.foot{color:var(--muted);font-size:var(--t-xs);padding-top:20px;border-top:1px solid var(--border)}
+
+@media (max-width:900px){
+  .wrap{grid-template-columns:1fr;gap:16px}
+  .toc{position:static;max-height:none;border:1px solid var(--border);border-radius:var(--r-lg);padding:8px;background:var(--surface)}
+  .toc ol{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  .topbar{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><i></i>agent0 <span>build plan</span></div>
+  <div class="meter">
+    <div class="bar" role="progressbar" aria-label="Overall progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overall-bar"><b></b></div>
+    <span class="count" id="overall-count">0 / 0 tasks</span>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Filter tasks">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="open" aria-pressed="false">Open</button>
+      <button data-filter="done" aria-pressed="false">Done</button>
+    </div>
+    <button class="btn" id="export">Export</button>
+    <button class="btn" id="reset">Reset</button>
+    <button class="btn" id="theme" aria-label="Toggle theme">Theme</button>
+    <a class="btn" href="mock.html">UI mock</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <ol id="toc"></ol>
+  </nav>
+
+  <main>
+    <section id="summary">
+      <p class="eyebrow">Python + CrewAI 1.15.51, pinned</p>
+      <h1>Self-hosted agent builder</h1>
+      <p class="lede">One Python service. Operators bring model keys in env, build agents by chatting or by editing a spec, and expose each agent as chat, flow automation, and HTTP API. Single tenant, SQLite, no sandbox.</p>
+      <div class="strip" id="strip"></div>
+      <p style="font-size:var(--t-sm);color:var(--muted)">Tick tasks to track progress. State saves in this browser; Export writes a JSON file you can commit next to the code.</p>
+    </section>
+
+    <section id="decisions">
+      <h2>Decisions</h2>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th>Area</th><th>Choice</th><th>Rejected</th></tr></thead>
+        <tbody>
+          <tr><td>Runtime</td><td>Python 3.12, CrewAI 1.15.51 pinned</td><td>Go + Eino ADK, LangGraph</td></tr>
+          <tr><td>Agent definition</td><td>Declarative spec, interpreted at run time</td><td>Generate and compile code per agent</td></tr>
+          <tr><td>Chat</td><td><code>Agent(conversational=True)</code> + <code>stream_turn</code></td><td>Custom ReAct loop, <code>flow.chat()</code> REPL, AG-UI</td></tr>
+          <tr><td>Runtime tools</td><td><code>exec</code> + <code>create_model</code> + <code>type()</code> BaseTool, in process</td><td>Sandbox service, Go plugins</td></tr>
+          <tr><td>Transport</td><td>SSE over POST</td><td>WebSockets</td></tr>
+          <tr><td>Storage</td><td>One SQLite file (ours plus CrewAI persistence)</td><td>Postgres for v1</td></tr>
+          <tr><td>Tenancy</td><td>Single tenant, keys in env</td><td>Per-user key vault</td></tr>
+          <tr><td>Browser</td><td>Playwright BaseTool, one Chromium, context per call</td><td>Browserbase, chromedp</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="architecture">
+      <h2>Architecture</h2>
+      <div class="diagram">
+        <svg viewBox="0 0 920 430" role="img" aria-label="Request path from client to API, run manager, compilers, CrewAI objects, tools and stores">
+          <defs><marker id="arw" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arw"/></marker></defs>
+
+          <rect class="box" x="20" y="24" width="170" height="52" rx="6"/>
+          <text class="t" x="34" y="46">Canvas UI + curl</text>
+          <text class="s" x="34" y="63">bearer key</text>
+
+          <rect class="box hot" x="240" y="24" width="180" height="52" rx="6"/>
+          <text class="t" x="254" y="46">FastAPI + SSE</text>
+          <text class="s" x="254" y="63">agents, runs, chat, hooks</text>
+
+          <rect class="box" x="470" y="24" width="190" height="52" rx="6"/>
+          <text class="t" x="484" y="46">Spec store</text>
+          <text class="s" x="484" y="63">agents, tools (JSON)</text>
+
+          <rect class="box" x="710" y="24" width="190" height="52" rx="6"/>
+          <text class="t" x="724" y="46">Builder agent</text>
+          <text class="s" x="724" y="63">write, validate, test</text>
+
+          <rect class="box" x="240" y="140" width="180" height="52" rx="6"/>
+          <text class="t" x="254" y="162">Run manager</text>
+          <text class="s" x="254" y="179">timeout, cancel, frames</text>
+
+          <rect class="box" x="470" y="140" width="190" height="52" rx="6"/>
+          <text class="t" x="484" y="162">sqlite</text>
+          <text class="s" x="484" y="179">runs, run_events, api_keys</text>
+
+          <rect class="box" x="710" y="140" width="190" height="52" rx="6"/>
+          <text class="t" x="724" y="162">@persist</text>
+          <text class="s" x="724" y="179">SQLiteFlowPersistence</text>
+
+          <rect class="box" x="20" y="256" width="180" height="52" rx="6"/>
+          <text class="t" x="34" y="278">compile/chat.py</text>
+          <text class="s" x="34" y="295">kind: chat</text>
+
+          <rect class="box" x="240" y="256" width="180" height="52" rx="6"/>
+          <text class="t" x="254" y="278">compile/flow.py</text>
+          <text class="s" x="254" y="295">kind: flow</text>
+
+          <rect class="box" x="20" y="358" width="180" height="52" rx="6"/>
+          <text class="t" x="34" y="380">Agent(conversational)</text>
+          <text class="s" x="34" y="397">as_flow().stream_turn()</text>
+
+          <rect class="box" x="240" y="358" width="180" height="52" rx="6"/>
+          <text class="t" x="254" y="380">generated Flow</text>
+          <text class="s" x="254" y="397">start, listen, router</text>
+
+          <rect class="box" x="470" y="358" width="190" height="52" rx="6"/>
+          <text class="t" x="484" y="380">Tool registry</text>
+          <text class="s" x="484" y="397">http, exec, playwright</text>
+
+          <rect class="box" x="710" y="358" width="190" height="52" rx="6"/>
+          <text class="t" x="724" y="380">Agent(mcps=[...])</text>
+          <text class="s" x="724" y="397">stdio, http, sse</text>
+
+          <path class="ln" d="M190 50 H240" marker-end="url(#arw)"/>
+          <path class="ln" d="M420 50 H470" marker-end="url(#arw)"/>
+          <path class="ln" d="M660 50 H710" marker-end="url(#arw)"/>
+          <path class="ln" d="M330 76 V140" marker-end="url(#arw)"/>
+          <path class="ln" d="M420 166 H470" marker-end="url(#arw)"/>
+          <path class="ln" d="M330 192 V256" marker-end="url(#arw)"/>
+          <path class="ln" d="M240 166 H110 V256" marker-end="url(#arw)"/>
+          <path class="ln" d="M110 308 V358" marker-end="url(#arw)"/>
+          <path class="ln" d="M330 308 V358" marker-end="url(#arw)"/>
+          <path class="ln" d="M200 384 H240" marker-end="url(#arw)"/>
+          <path class="ln" d="M420 384 H470" marker-end="url(#arw)"/>
+          <path class="ln" d="M200 397 H220 V420 H724 V410" marker-end="url(#arw)"/>
+          <path class="ln" d="M420 166 H700 V192" marker-end="url(#arw)"/>
+        </svg>
+      </div>
+      <p>Only <code>compile/</code> imports CrewAI. Everything above it speaks spec, runs, and frames.</p>
+    </section>
+
+    <section id="spec">
+      <h2>Spec</h2>
+      <p>Versioned JSON/YAML, one object per agent. Canvas, builder, runtime, and API all read and write this.</p>
+      <div class="cols">
+        <div class="code">
+          <header><span>kind: chat</span><button class="copy" data-copy="spec-chat">Copy</button></header>
+<pre><code id="spec-chat">version: 1
+id: support-triage
+kind: chat
+description: Triage inbound support tickets
+model: {provider: openai, name: gpt-4o-mini, temperature: 0.2}
+prompt: |
+  You are a support triage agent.
+  Use tools; never guess.
+tools: [http.get, browser.act, code.run, "mcp:github", crm.upsert]
+limits: {max_iterations: 12, timeout_s: 120}</code></pre>
+        </div>
+        <div class="code">
+          <header><span>kind: flow</span><button class="copy" data-copy="spec-flow">Copy</button></header>
+<pre><code id="spec-flow">version: 1
+id: lead-enrich
+kind: flow
+nodes:
+  - {id: in,     type: input}
+  - {id: look,   type: http,   url: "https://api.example.com/{{in.email}}"}
+  - {id: judge,  type: agent,  agent: support-triage, input: "{{look.body}}"}
+  - {id: pick,   type: branch, when: "{{judge.intent}}", cases: {sales: enrich, other: out}}
+  - {id: enrich, type: tool,   tool: crm.upsert}
+  - {id: out,    type: output}
+edges: [[in, look], [look, judge], [judge, pick]]</code></pre>
+        </div>
+      </div>
+      <p>Node types in v1: <code>input</code>, <code>model</code>, <code>tool</code>, <code>agent</code>, <code>http</code>, <code>code</code>, <code>branch</code>, <code>output</code>. Unknown fields are rejected; migrations are explicit.</p>
+    </section>
+
+    <section id="compiler">
+      <h2>Compiler</h2>
+      <p>Chat specs become one conversational agent per session.</p>
+      <div class="code">
+        <header><span>compile/chat.py</span><button class="copy" data-copy="code-chat">Copy</button></header>
+<pre><code id="code-chat">agent = Agent(
+    role=spec.id, goal=spec.description or "Fulfil the user's request.",
+    backstory=spec.prompt,
+    llm=LLM(model=f"{m.provider}/{m.name}", temperature=m.temperature),
+    tools=resolve_tools(spec.tools),   # BaseTool instances
+    mcps=resolve_mcps(spec.tools),     # "mcp:*" entries
+    conversational=True, max_iter=spec.limits.max_iterations,
+)
+stream = agent.as_flow().stream_turn(text, session_id=sid)</code></pre>
+      </div>
+      <p>Flow specs become a generated Flow class. The decorators are plain functions, so build a namespace:</p>
+      <div class="code">
+        <header><span>compile/flow.py</span><button class="copy" data-copy="code-flow">Copy</button></header>
+<pre><code id="code-flow">ns = {}
+for n in spec.nodes:
+    fn = make_node(n)                                  # closure over n
+    deco = start() if is_entry(n) else router() if n.type == "branch" else listen(src(n))
+    ns[n.id] = deco(fn)                                # ids match ^[a-z][a-z0-9_]*$
+FlowCls = type(f"Flow_{spec.id}", (Flow[FlowState],), ns)</code></pre>
+      </div>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th>Node</th><th>Implementation</th></tr></thead>
+        <tbody>
+          <tr><td><code>input</code></td><td><code>@start()</code> seeds <code>state.nodes[id]</code></td></tr>
+          <tr><td><code>model</code></td><td><code>LLM.call(templated)</code></td></tr>
+          <tr><td><code>agent</code></td><td>Compile the referenced chat spec, then <code>Agent.kickoff()</code></td></tr>
+          <tr><td><code>tool</code></td><td><code>registry[name].run_async(**args)</code></td></tr>
+          <tr><td><code>http</code></td><td><code>httpx</code>, templated URL and body</td></tr>
+          <tr><td><code>code</code></td><td><code>exec</code>'d <code>def run(state)</code></td></tr>
+          <tr><td><code>branch</code></td><td><code>@router()</code> returning target ids</td></tr>
+          <tr><td><code>output</code></td><td>Terminal method, <code>@persist</code>ed</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="tools">
+      <h2>Tools and builder</h2>
+      <p>Registry of <code>BaseTool</code> by name. Builtins: <code>http.get</code>, <code>code.run</code>, <code>browser.act</code> (Playwright). <code>mcp:&lt;alias&gt;</code> entries become agent <code>mcps</code> configs, not wrappers.</p>
+      <div class="code">
+        <header><span>tools/dynamic.py</span><button class="copy" data-copy="code-tool">Copy</button></header>
+<pre><code id="code-tool">def make_python_tool(t):
+    ns = {}; exec(compile(t.source, f"&lt;tool:{t.name}&gt;", "exec"), ns)
+    run = ns["run"]                          # def run(**kwargs) -&gt; Any
+    run(**t.example)                         # test call at registration
+    Args = create_model(f"{t.name}_args", **schema_to_fields(t.params))
+    return type(t.name, (BaseTool,), {
+        "name": t.name, "description": t.description,
+        "args_schema": Args, "_run": staticmethod(run),
+    })()</code></pre>
+      </div>
+      <p>Builder loop: model emits name, description, JSON Schema, source, example. The server parses it (readable syntax errors), runs the example, stores it, hot-registers, and invalidates agents that list it. Builder tools: <code>list_agents</code>, <code>read_spec</code>, <code>write_spec</code>, <code>validate_spec</code>, <code>list_tools</code>, <code>create_tool</code>, <code>test_tool</code>, <code>test_run</code>. Nothing registers on model confidence.</p>
+    </section>
+
+    <section id="runtime">
+      <h2>Runtime</h2>
+      <ul>
+        <li>One asyncio task per run, per-run timeout, cancel on client disconnect, per-agent concurrency cap.</li>
+        <li>History lives in <code>ConversationState.messages</code>, restored by <code>@persist</code> on <code>AGENT0_DB</code>. No second transcript store.</li>
+        <li>Frames are persisted with a sequence number, so replay and the trace view are reads, not reruns.</li>
+        <li>Triggers: manual, HTTP run, webhook, cron (APScheduler, SQLite jobstore), all on the same run path.</li>
+      </ul>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th>CrewAI frame</th><th>SSE event</th></tr></thead>
+        <tbody>
+          <tr><td><code>llm</code> / <code>llm_stream_chunk</code></td><td><code>delta</code></td></tr>
+          <tr><td><code>tools</code> / <code>tool_usage_started|finished|error</code></td><td><code>tool_call</code>, <code>tool_result</code>, <code>tool_error</code></td></tr>
+          <tr><td><code>flow</code> / <code>flow_method_*</code></td><td><code>node_start</code>, <code>node_end</code></td></tr>
+          <tr><td><code>messages</code></td><td>transcript</td></tr>
+          <tr><td>stream end</td><td><code>done</code> with <code>stream.result</code></td></tr>
+          <tr><td>exception</td><td><code>error</code></td></tr>
+        </tbody>
+      </table></div>
+      <p><code>stream_turn</code> returns a sync iterator, so it cannot run on the event loop. Bridge it with a bounded queue and a daemon thread, then drain the queue from the SSE generator.</p>
+    </section>
+
+    <section id="api">
+      <h2>API</h2>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>POST /v1/agents</code></td><td>Create or update a spec, validated</td></tr>
+          <tr><td><code>GET /v1/agents/{id}</code></td><td>Spec plus resolved tool list</td></tr>
+          <tr><td><code>POST /v1/agents/{id}/runs</code></td><td>Sync run, returns run id and output</td></tr>
+          <tr><td><code>GET /v1/runs/{id}/events</code></td><td>SSE replay of stored frames</td></tr>
+          <tr><td><code>POST /v1/agents/{id}/chat</code></td><td>SSE turn, <code>session_id</code> for multi-turn</td></tr>
+          <tr><td><code>POST /v1/chat/completions</code></td><td>OpenAI-compatible shim to the default agent</td></tr>
+          <tr><td><code>POST /v1/hooks/{id}</code></td><td>Webhook trigger</td></tr>
+          <tr><td><code>GET /v1/tools</code></td><td>Catalog including generated tools</td></tr>
+          <tr><td><code>GET /healthz</code></td><td>Liveness</td></tr>
+        </tbody>
+      </table></div>
+      <p>Bearer auth from <code>AGENT0_API_KEY</code> in v1; per-agent keys in M4.</p>
+    </section>
+
+    <section id="env">
+      <h2>Env</h2>
+      <div class="code">
+        <header><span>.env</span><button class="copy" data-copy="code-env">Copy</button></header>
+<pre><code id="code-env">AGENT0_MODEL=openai/gpt-4o-mini     # provider/model; CrewAI native + litellm fallback
+OPENAI_API_KEY=sk-...               # any provider key
+OPENAI_BASE_URL=...                 # compatible endpoints: openrouter, ollama, vllm
+AGENT0_DB=./data/agent0.db
+AGENT0_API_KEY=...
+AGENT0_HTTP_TIMEOUT_S=120</code></pre>
+      </div>
+      <p>Keys stay in env, referenced by name, never stored or logged.</p>
+    </section>
+
+    <section id="layout">
+      <h2>Repo layout</h2>
+      <div class="code">
+        <header><span>tree</span></header>
+<pre><code>src/agent0/
+  main.py            FastAPI, SSE, auth
+  config.py          env
+  spec.py            pydantic models + validation (the contract)
+  store.py           sqlite
+  llm.py             model string resolution
+  compile/chat.py    spec -> conversational Agent
+  compile/flow.py    spec -> generated Flow class
+  tools/registry.py, http.py, dynamic.py, browser.py, mcp.py
+  runtime/runner.py, builder.py, triggers.py
+  api/agents.py, runs.py, chat.py, openai_compat.py, hooks.py
+web/                 canvas + chat
+Dockerfile</code></pre>
+      </div>
+    </section>
+
+    <section id="milestones">
+      <h2>Milestones</h2>
+      <div id="milestones"></div>
+    </section>
+
+    <section id="risks">
+      <h2>Risks</h2>
+      <div class="table-scroll"><table class="table">
+        <thead><tr><th>Risk</th><th>Mitigation</th><th>State</th></tr></thead>
+        <tbody>
+          <tr><td>CrewAI churn</td><td>Pin 1.15.51; only <code>compile/</code> imports it</td><td><span class="tag ok">mitigated</span></td></tr>
+          <tr><td>Conversational agent is experimental</td><td>Fallback to <code>Flow[ConversationState]</code> behind a flag; M0 asserts a tool frame appears</td><td><span class="tag warn">open</span></td></tr>
+          <tr><td>Leaky abstractions (role, goal, backstory, expected_output)</td><td>Synthesize derived values in the compiler; do not grow the spec</td><td><span class="tag ok">mitigated</span></td></tr>
+          <tr><td>Generated tools run with server privileges</td><td>Accepted; single seam <code>tools/dynamic.py:execute</code> if isolation returns</td><td><span class="tag">accepted</span></td></tr>
+          <tr><td>SQLite contention: specs, events, CrewAI persistence</td><td>One file, WAL, uvicorn workers=1 until measured</td><td><span class="tag warn">open</span></td></tr>
+          <tr><td>Python &gt;=3.10,&lt;3.14; image about 1.5 GB</td><td>Dockerfile pins 3.12 and Playwright Chromium</td><td><span class="tag ok">mitigated</span></td></tr>
+          <tr><td>Playwright flake</td><td>Context per call, screenshot on failure, bounded retries</td><td><span class="tag warn">open</span></td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section id="questions">
+      <h2>Questions for you</h2>
+      <ul class="qlist">
+        <li><b>Is the builder a separate destination or a mode inside an agent?</b><span>The mock puts it in the left nav as its own screen, with the live spec beside the chat. Alternative: a Build toggle in each agent workspace.</span></li>
+        <li><b>Should flows have a chat tab?</b><span>The mock gives flows a Test tab (sample input, live trace) instead of chat.</span></li>
+        <li><b>One global API key or per-agent keys in v1?</b><span>The mock shows per-agent keys; the plan ships a single env key first.</span></li>
+        <li><b>Run retention default?</b><span>Trace frames grow fast. Mock shows no retention control yet; plan assumes 30 days.</span></li>
+        <li><b>Transcript style: plain rows or bubbles?</b><span>The mock uses plain rows with role labels and collapsible tool rows.</span></li>
+      </ul>
+      <p class="foot">Plan page and mock share design tokens. Open <a href="mock.html">mock.html</a> to review the UI.</p>
+    </section>
+  </main>
+</div>
+
+<script>
+const MILESTONES = [
+  { id:"m0", title:"Chat skeleton", goal:"Prove the conversational runtime before anything else exists.",
+    done:"One turn streams tokens and a tool call, and a tools-channel frame is observed.",
+    tasks:[
+      "config.py: env to LLM model string, key presence check",
+      "compile/chat.py: Agent(conversational=True), as_flow(), stream_turn",
+      "CLI: one turn with token streaming",
+      "Assert a tools-channel frame appears during a tool call",
+      "Fallback flag: Flow[ConversationState] with a converse listener"
+    ]},
+  { id:"m1", title:"Spec, store, API", goal:"The spec becomes the contract and the service becomes usable over HTTP.",
+    done:"A spec posted with curl runs, streams, and its events replay by run id.",
+    tasks:[
+      "spec.py: pydantic models, reject unknown fields, version field",
+      "store.py: sqlite tables for agents, tools, runs, run_events, api_keys",
+      "api/agents.py: create, update, read with validation",
+      "api/runs.py: sync run plus SSE replay endpoint",
+      "api/chat.py: SSE bridge with queue and daemon thread",
+      "runtime/runner.py: timeout, cancel on disconnect, frames with seq"
+    ]},
+  { id:"m2", title:"Flow compiler", goal:"Automations as node graphs, with branching and resume.",
+    done:"A branch flow runs end to end and resumes after a process restart.",
+    tasks:[
+      "compile/flow.py: namespace build with start, listen, router",
+      "Node id validation against ^[a-z][a-z0-9_]*$",
+      "Node executors: input, model, tool, agent, http, code, branch, output",
+      "Persist terminal node with SQLiteFlowPersistence on AGENT0_DB",
+      "Map flow frames to node_start and node_end SSE events"
+    ]},
+  { id:"m3", title:"Tools and builder", goal:"Agents gain capabilities at run time, and chat can author specs.",
+    done:"Asking for a scraper yields a registered, tested tool that an agent then uses.",
+    tasks:[
+      "tools/registry.py plus builtins http.get and code.run",
+      "tools/browser.py: Playwright BaseTool, context per call",
+      "tools/dynamic.py: exec, create_model, type() BaseTool, test call at registration",
+      "tools/mcp.py: alias to MCPServerStdio, HTTP, SSE",
+      "runtime/builder.py: read, write, validate spec; create_tool, test_tool, test_run",
+      "web: builder chat with live spec panel, agent workspace"
+    ]},
+  { id:"m4", title:"Exposure and operations", goal:"Other systems and schedules can drive agents safely.",
+    done:"A third-party call and a scheduled run both land in the trace.",
+    tasks:[
+      "api/openai_compat.py: chat completions shim",
+      "api/hooks.py plus runtime/triggers.py with cron (APScheduler, sqlite jobstore)",
+      "Bearer auth middleware, per-agent keys",
+      "Dockerfile: python 3.12, Playwright Chromium, README",
+      "web: graph canvas, runs trace, settings"
+    ]}
+];
+
+const KEY = "agent0.plan.v1";
+let state = load();
+let filter = "all";
+
+function load(){
+  try { return Object.assign({checks:{}, notes:{}}, JSON.parse(localStorage.getItem(KEY) || "{}")); }
+  catch { return {checks:{}, notes:{}}; }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function slug(s){ return s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
+
+function msStats(m){
+  const total = m.tasks.length;
+  const done = m.tasks.filter((_,i) => state.checks[m.id + ".t" + i]).length;
+  return {total, done, pct: total ? Math.round(done/total*100) : 0, status: done === total ? "done" : done ? "part" : "todo"};
+}
+
+function render(){
+  const host = document.getElementById("milestones");
+  host.innerHTML = MILESTONES.map(m => {
+    const s = msStats(m);
+    const rows = m.tasks.map((t,i) => {
+      const id = m.id + ".t" + i, on = !!state.checks[id];
+      if (filter === "open" && on) return "";
+      if (filter === "done" && !on) return "";
+      return `<li><label class="${on ? "checked" : ""}"><input type="checkbox" data-check="${id}" ${on ? "checked" : ""}><span>${esc(t)}</span></label></li>`;
+    }).join("");
+    return `<article class="ms" id="${m.id}">
+      <header>
+        <span class="id">${m.id.toUpperCase()}</span>
+        <h3>${esc(m.title)}</h3>
+        <span class="sp"></span>
+        <div class="bar" role="progressbar" aria-label="${esc(m.title)} progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.pct}"><b style="width:${s.pct}%"></b></div>
+        <span class="count">${s.done}/${s.total}</span>
+        <span class="state">${s.status === "done" ? "done" : s.status === "part" ? "in progress" : "not started"}</span>
+      </header>
+      <p class="goal">${esc(m.goal)}</p>
+      <p class="done-when"><b>Done when</b>${esc(m.done)}</p>
+      <ul class="tasks">${rows || `<li><label><span style="color:var(--muted)">No tasks match this filter.</span></label></li>`}</ul>
+      <div class="notes"><textarea data-note="${m.id}" placeholder="Notes, blockers, links">${esc(state.notes[m.id] || "")}</textarea></div>
+    </article>`;
+  }).join("");
+
+  const all = MILESTONES.flatMap(m => m.tasks.map((_,i) => m.id + ".t" + i));
+  const done = all.filter(id => state.checks[id]).length;
+  const pct = all.length ? Math.round(done/all.length*100) : 0;
+  const bar = document.getElementById("overall-bar");
+  bar.firstElementChild.style.width = pct + "%";
+  bar.setAttribute("aria-valuenow", pct);
+  document.getElementById("overall-count").textContent = `${done} / ${all.length} tasks, ${pct}%`;
+
+  document.getElementById("strip").innerHTML = MILESTONES.map(m => {
+    const s = msStats(m);
+    return `<a class="ms-pill ${s.status}" href="#${m.id}"><span class="dot"></span>${m.id.toUpperCase()} ${esc(m.title)}<span class="pct">${s.pct}%</span></a>`;
+  }).join("");
+
+  const sections = [
+    ["summary","Summary"],["decisions","Decisions"],["architecture","Architecture"],["spec","Spec"],
+    ["compiler","Compiler"],["tools","Tools and builder"],["runtime","Runtime"],["api","API"],
+    ["env","Env"],["layout","Layout"],["milestones","Milestones"],["risks","Risks"],["questions","Questions"]
+  ];
+  document.getElementById("toc").innerHTML = sections.map(([id,label],i) => {
+    const m = MILESTONES.find(x => x.id === id);
+    const cls = m ? msStats(m).status : "";
+    return `<li><a href="#${id}"><span class="num">${i+1}</span>${m ? `<span class="dot ${cls}"></span>` : ""}${label}</a></li>`;
+  }).join("");
+}
+
+document.addEventListener("change", e => {
+  const id = e.target.dataset.check;
+  if (id){ state.checks[id] = e.target.checked; if (!e.target.checked) delete state.checks[id]; save(); render(); }
+});
+document.addEventListener("input", e => {
+  const id = e.target.dataset.note;
+  if (id){ state.notes[id] = e.target.value; save(); }
+});
+document.addEventListener("click", e => {
+  const copy = e.target.closest("[data-copy]");
+  if (copy){
+    const text = document.getElementById(copy.dataset.copy).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      const prev = copy.textContent; copy.textContent = "Copied"; setTimeout(() => copy.textContent = prev, 1200);
+    });
+    return;
+  }
+  const f = e.target.closest("[data-filter]");
+  if (f){
+    filter = f.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(b => b.setAttribute("aria-pressed", String(b === f)));
+    render();
+  }
+});
+
+document.getElementById("export").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({exported: new Date().toISOString(), ...state}, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "agent0-plan-progress.json"; a.click();
+  URL.revokeObjectURL(a.href);
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (confirm("Clear all ticks and notes?")){ state = {checks:{}, notes:{}}; save(); render(); }
+});
+
+const root = document.documentElement;
+function applyTheme(t){ root.setAttribute("data-theme", t); localStorage.setItem("agent0.theme", t); }
+applyTheme(localStorage.getItem("agent0.theme") || "auto");
+document.getElementById("theme").addEventListener("click", () => {
+  const cur = root.getAttribute("data-theme");
+  const dark = cur === "dark" || (cur === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+  applyTheme(dark ? "light" : "dark");
+});
+
+render();
+</script>
+</body>
+</html>
