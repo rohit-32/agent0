@@ -183,13 +183,22 @@ class RunManager:
         with self._lock:
             return self._runs.get(run_id)
 
-    def replay(self, run_id: str) -> Iterator[tuple[str, dict[str, Any]]]:
+    def replay(self, run_id: str) -> Iterator[tuple[int, str, dict[str, Any]]]:
         for row in self.store.events(run_id):
-            yield row["event"], row["payload"]
+            yield row["seq"], row["event"], row["payload"]
 
     def drop(self, run_id: str) -> None:
         with self._lock:
             self._runs.pop(run_id, None)
+
+    def shutdown(self, timeout: float = 10.0) -> None:
+        """Cancel and join in-flight runs so the store can close behind them."""
+        with self._lock:
+            runs = list(self._runs.values())
+        for run in runs:
+            run.cancel.set()
+        for run in runs:
+            run.done.wait(timeout=timeout)
 
 
 def _fingerprint(spec: AgentSpec) -> str:

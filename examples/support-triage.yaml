@@ -1,0 +1,11 @@
+version: 1
+id: support-triage
+kind: chat
+description: Triage inbound support tickets
+model: {provider: openai, name: gpt-4o-mini, temperature: 0.2}
+prompt: |
+  You are a support triage agent.
+  Classify the ticket, look up the customer, and answer with the next step.
+  Use tools; never guess an order status.
+tools: [http.get, mcp:github]
+limits: {max_iterations: 12, timeout_s: 120}

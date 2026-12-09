@@ -1,0 +1,13 @@
+version: 1
+id: lead-enrich
+kind: flow
+description: Enrich a new lead and route it by intent
+model: {provider: openai, name: gpt-4o-mini, temperature: 0}
+nodes:
+  - {id: in,     type: input,  payload: {email: "ada@acme.io"}}
+  - {id: look,   type: http,   method: GET, url: "https://api.example.com/contacts/{{in.email}}"}
+  - {id: judge,  type: agent,  agent: support-triage, input: "{{look}}"}
+  - {id: pick,   type: branch, when: "{{in.intent}}", cases: {sales: out}, default: out}
+  - {id: out,    type: output, format: json}
+edges: [[in, look], [look, judge], [judge, pick], [pick, out]]
+trigger: {type: cron, cron: "0 8 * * *"}
