@@ -9,9 +9,12 @@ import secrets
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator
 
+from pathlib import Path
+
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from agent0 import llm as llm_mod
@@ -104,6 +107,22 @@ def _sse(event: str, payload: dict[str, Any]) -> str:
 
 def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _web_dist(settings: Settings) -> Path | None:
+    """Built web UI directory, so one process can serve API and UI.
+
+    Explicit ``AGENT0_WEB_DIR`` is authoritative (missing index = UI off);
+    otherwise a copy bundled into the package (``agent0/webui``, for
+    wheels/binaries), then ``<repo>/web/dist``.
+    """
+    if settings.web_dir is not None:
+        return settings.web_dir if (settings.web_dir / "index.html").is_file() else None
+    here = Path(__file__).resolve().parent
+    for candidate in (here / "webui", here.parents[1] / "web" / "dist"):
+        if (candidate / "index.html").is_file():
+            return candidate
+    return None
 
 
 def create_app(services: Services | None = None) -> FastAPI:
@@ -458,6 +477,25 @@ def create_app(services: Services | None = None) -> FastAPI:
             yield "data: [DONE]\n\n"
 
         return StreamingResponse(gen(), media_type="text/event-stream", headers=SSE_HEADERS)
+
+    # ---- web UI (static build, served by this process) -----------------
+    # Registered last so every /v1 route wins over the catch-all. The shell
+    # and its assets are public; the API behind them still requires a key.
+
+    dist = _web_dist(svc.settings)
+    if dist is not None:
+        assets = dist / "assets"
+        if assets.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets), name="web-assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def serve_web(path: str):
+            if path == "healthz" or path == "v1" or path.startswith("v1/"):
+                raise HTTPException(status_code=404, detail="not found")
+            candidate = (dist / path).resolve()
+            if candidate.is_relative_to(dist) and candidate.is_file():
+                return FileResponse(candidate)
+            return FileResponse(dist / "index.html")
 
     return app
 

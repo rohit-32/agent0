@@ -14,17 +14,25 @@ Backend (Python 3.10-3.13, SQLite file, no other services):
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -e .[dev]
 cp .env.example .env   # set AGENT0_MODEL and the provider key(s)
-.venv/bin/agent0 serve --port 8000
 ```
 
-Frontend (dev server proxies `/v1` to the backend on :8000):
+Development (backend + Vite dev server, Ctrl-C stops both):
 
 ```bash
-cd web && npm install && npm run dev   # http://127.0.0.1:5173
+./start.sh            # UI http://127.0.0.1:5173 (proxies /v1 to :8000, hot reload)
 ```
 
-Production frontend bundle: `npm run build` in `web/` produces `web/dist/` to serve
-statically in front of the API.
+Single process (the deployment shape): build the UI once, then one Python server
+serves UI and API on the same port:
+
+```bash
+./start.sh --prod     # npm run build, then http://127.0.0.1:8000 serves everything
+```
+
+For a packaged build (wheel or single binary), copy the built UI into the package
+before building: `cp -r web/dist src/agent0/webui`. The server auto-discovers, in
+order: `$AGENT0_WEB_DIR`, the bundled `agent0/webui`, then `<repo>/web/dist`. With
+none present it runs API-only.
 
 ## API sketch
 

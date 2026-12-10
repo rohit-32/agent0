@@ -171,3 +171,35 @@ def test_webhook_starts_a_run(client):
 def test_run_not_found(client):
     assert client.get("/v1/runs/run_missing").status_code == 404
     assert client.get("/v1/runs/run_missing/events").status_code == 404
+
+
+def test_web_ui_served_from_api_when_dist_present(tmp_path):
+    dist = tmp_path / "webdist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<html>agent0 ui</html>")
+    (dist / "assets" / "app.js").write_text("console.log(1)")
+    (dist / "plan.html").write_text("<html>plan</html>")
+    settings = Settings(model="openai/gpt-4o-mini", db_path=tmp_path / "a.db", api_key="secret-key",
+                        timeout_s=30, allow_generated_tools=True, chrome_path=None, web_dir=dist)
+    with TestClient(create_app(Services(settings))) as c:
+        # UI shell and assets are public; the API behind them is not.
+        root = c.get("/")
+        assert root.status_code == 200 and "agent0 ui" in root.text
+        assert c.get("/assets/app.js").status_code == 200
+        assert "plan" in c.get("/plan.html").text
+        assert c.get("/v1/agents").status_code == 401
+        # SPA fallback serves the shell, but unknown API paths stay JSON 404s.
+        assert "agent0 ui" in c.get("/some/spa/route").text
+        missing = c.get("/v1/nope")
+        assert missing.status_code == 404 and missing.json()["detail"]
+
+
+def test_no_web_ui_without_dist(tmp_path):
+    settings = Settings(model="openai/gpt-4o-mini", db_path=tmp_path / "a.db", api_key="",
+                        timeout_s=30, allow_generated_tools=True, chrome_path=None,
+                        web_dir=tmp_path / "does-not-exist")
+    with TestClient(create_app(Services(settings))) as c:
+        # Explicit dir is authoritative: UI off, API unaffected.
+        assert c.get("/").status_code == 404
+        assert c.get("/healthz").status_code == 200
+        assert c.get("/v1/agents").status_code == 200

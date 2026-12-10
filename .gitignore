@@ -11,6 +11,8 @@ venv/
 node_modules/
 web/dist/
 .vite/
+# built UI copied into the package at release time (see README)
+src/agent0/webui/
 
 # runtime data
 data/

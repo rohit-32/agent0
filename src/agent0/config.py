@@ -18,6 +18,9 @@ class Settings:
     timeout_s: int
     allow_generated_tools: bool
     chrome_path: str | None
+    # Built web UI directory (AGENT0_WEB_DIR). None means auto-discover:
+    # bundled agent0/webui, then <repo>/web/dist. None found = API only.
+    web_dir: Path | None = None
 
     def provider_key(self, provider: str) -> str | None:
         """Return the env key for a provider, or None when it is not set."""
@@ -58,6 +61,7 @@ def load() -> Settings:
         timeout_s=int(timeout) if timeout.isdigit() else DEFAULT_TIMEOUT_S,
         allow_generated_tools=_flag("AGENT0_ALLOW_GENERATED_TOOLS", True),
         chrome_path=os.environ.get("AGENT0_CHROME_PATH") or None,
+        web_dir=Path(os.environ["AGENT0_WEB_DIR"]).expanduser() if os.environ.get("AGENT0_WEB_DIR") else None,
     )
 
 

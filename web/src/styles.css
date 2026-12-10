@@ -310,3 +310,17 @@ code{overflow-wrap:anywhere}
 .build .stream{padding:6px 0 10px}
 .chat-empty{padding:18px 14px;color:var(--muted);font-size:var(--t-sm)}
 .skel{color:var(--muted);font-size:var(--t-sm);padding:14px}
+
+/* fixed shell: topbar pinned, sidebar pinned, only main (and nav/panes
+   inside it) scrolls */
+html,body,#root{height:100%}
+body{overflow:hidden}
+#root{display:flex;flex-direction:column}
+.topbar{flex:none}
+.shell{flex:1;min-height:0}
+.nav{overflow-y:auto;min-height:0}
+main{overflow-y:auto;min-height:0}
+@media (max-width:900px){
+  .shell{grid-template-rows:auto minmax(0,1fr)}
+  .nav{overflow-y:hidden}
+}
